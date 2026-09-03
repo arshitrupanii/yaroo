@@ -37,3 +37,24 @@
     background: transparent;
   }
 }
+
+@layer components {
+  .chat-surface {
+    background-color: hsl(var(--b2) / 0.42);
+    background-image:
+      linear-gradient(135deg, hsl(var(--bc) / 0.035) 25%, transparent 25%),
+      linear-gradient(315deg, hsl(var(--bc) / 0.035) 25%, transparent 25%);
+    background-position: 0 0, 12px 12px;
+    background-size: 24px 24px;
+  }
+
+  @media (max-width: 640px) {
+    .app-scrollbar {
+      scrollbar-width: none;
+    }
+
+    .app-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}

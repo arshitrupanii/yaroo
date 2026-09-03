@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Route, Routes,Navigate } from 'react-router-dom'
+import { Route, Routes,Navigate, useLocation } from 'react-router-dom'
 
 import Navbar from './components/Navbar'
 import Homepage from './Pages/Homepage'
@@ -19,8 +19,10 @@ import { updateThemeBrand } from './lib/themeBrand'
 
 function App() {
   const { authUser, checkAuth, isCheckingAuth, socket } = useAuthStore();
-  const { subscribeToMessages, unsubscribeFromMessages } = useChatStore();
+  const { selectedUser, subscribeToMessages, unsubscribeFromMessages } = useChatStore();
   const {theme} = Usethemes()
+  const location = useLocation();
+  const isMobileChatOpen = Boolean(authUser && selectedUser && location.pathname === "/");
 
   useEffect(() => {
     checkAuth()
@@ -46,7 +48,9 @@ function App() {
 
   return (
     <div data-theme={theme} className="flex h-[100dvh] flex-col overflow-hidden bg-base-100 text-base-content">
-      <Navbar />
+      <div className={isMobileChatOpen ? "hidden lg:block" : "block"}>
+        <Navbar />
+      </div>
       
       <Routes>
         <Route path="/" element={authUser ? <Homepage /> : <Navigate to="/login" />} />

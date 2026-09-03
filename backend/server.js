@@ -5,6 +5,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import path from "path";
+import morgan from "morgan"
 
 import authRoutes from './routes/auth.routes.js';
 import messageRoutes from './routes/message.routes.js';
@@ -26,6 +27,7 @@ const __dirname = path.resolve();
 app.set('trust proxy', 1);
 
 app.use(requestIdMiddleware);
+app.use(morgan("dev"))
 
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },

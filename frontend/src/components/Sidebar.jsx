@@ -190,8 +190,8 @@ const Sidebar = () => {
   };
 
   return (
-    <aside className="flex h-full min-h-0 w-full flex-col border-r border-base-300/70 bg-base-100 lg:w-72">
-      <div className="w-full flex-shrink-0 border-b border-base-300/70 bg-base-100/95 p-3">
+    <aside className="flex h-full min-h-0 w-full flex-col bg-base-100 lg:w-80 lg:border-r lg:border-base-300/70">
+      <div className="w-full flex-shrink-0 border-b border-base-300/70 bg-base-100/95 p-3 shadow-sm lg:shadow-none">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h2 className="flex items-center gap-2 truncate text-sm font-semibold leading-tight">
@@ -314,7 +314,7 @@ const Sidebar = () => {
         </div>
       )}
 
-      <div className="min-h-0 w-full flex-1 overflow-y-auto py-1">
+      <div className="app-scrollbar min-h-0 w-full flex-1 overflow-y-auto py-1">
         {isUsersLoading && skeletonRows.map((_, index) => (
           <div key={index} className="flex w-full items-center gap-3 p-3">
             <div className="skeleton size-10 flex-shrink-0 rounded-full" />
@@ -334,7 +334,7 @@ const Sidebar = () => {
               key={group._id}
               type="button"
               onClick={() => setSelectedUser(group)}
-              className={`mx-2 flex w-[calc(100%-1rem)] items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all duration-150 ${
+              className={`mx-2 flex w-[calc(100%-1rem)] items-center gap-3 rounded-xl px-3 py-3 text-left transition-all duration-150 active:scale-[0.99] ${
                 isSelected ? "bg-primary/15 text-primary shadow-sm" : "hover:bg-base-200/70"
               }`}
             >
@@ -348,7 +348,7 @@ const Sidebar = () => {
                     </time>
                   )}
                 </div>
-                <div className={`truncate text-xs ${unreadCount > 0 ? "font-medium text-base-content/70" : "text-base-content/50"}`}>
+                <div className={`truncate text-[13px] ${unreadCount > 0 ? "font-medium text-base-content/70" : "text-base-content/50"}`}>
                   {getLastMessagePreview(group)}
                 </div>
               </div>
@@ -371,7 +371,7 @@ const Sidebar = () => {
           return (
             <div
               key={user._id}
-              className={`group mx-2 flex w-[calc(100%-1rem)] items-center gap-2 rounded-xl transition-all duration-150 ${
+              className={`group mx-2 flex w-[calc(100%-1rem)] items-center gap-2 rounded-xl transition-all duration-150 active:scale-[0.99] ${
                 selectedUser?.type !== "group" && selectedUser?._id === user._id
                   ? "bg-primary/15 text-primary shadow-sm"
                   : "hover:bg-base-200/70"
@@ -380,12 +380,12 @@ const Sidebar = () => {
               <button
                 type="button"
                 onClick={() => openUserChat(user, canOpenChat)}
-                className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left"
+                className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3 text-left"
               >
                 <AvatarInitials
                   user={user}
                   alt={user.firstname}
-                  className="size-10"
+                  className="size-11"
                   showStatus
                   isOnline={onlineUsers.includes(user._id)}
                 />
@@ -400,7 +400,7 @@ const Sidebar = () => {
                       </time>
                     )}
                   </div>
-                  <div className={`truncate text-xs ${isTyping ? "font-medium text-primary" : unreadCount > 0 ? "font-medium text-base-content/70" : "text-base-content/50"}`}>
+                  <div className={`truncate text-[13px] ${isTyping ? "font-medium text-primary" : unreadCount > 0 ? "font-medium text-base-content/70" : "text-base-content/50"}`}>
                     {getLastMessagePreview(user)}
                   </div>
                 </div>

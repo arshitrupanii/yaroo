@@ -87,7 +87,7 @@ const ChatContainer = () => {
     <div className="flex-1 flex flex-col overflow-hidden bg-base-100">
       <ChatHeader />
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-base-100 px-2 py-3 scroll-smooth sm:px-6 sm:py-4">
+      <div className="chat-surface app-scrollbar min-h-0 flex-1 space-y-2.5 overflow-y-auto px-2.5 py-3 scroll-smooth sm:space-y-3 sm:px-6 sm:py-4">
         {messages.length === 0 && (
           <div className="h-full flex items-center justify-center text-center text-base-content/50">
             <div>
@@ -103,7 +103,7 @@ const ChatContainer = () => {
 
           return (
           <div key={message._id} className={`flex ${isMine ? "justify-end" : "justify-start"}`} ref={messageEndRef}>
-            <div className={`group flex max-w-[92%] flex-col sm:max-w-[66%] lg:max-w-[56%] ${isMine ? "items-end" : "items-start"}`}>
+            <div className={`group flex max-w-[84%] flex-col sm:max-w-[66%] lg:max-w-[56%] ${isMine ? "items-end" : "items-start"}`}>
 
               <div className="relative">
                 {isMine && editingMessageId !== message._id && (
@@ -120,10 +120,10 @@ const ChatContainer = () => {
                 )}
 
                 <div
-                  className={`min-w-10 rounded-2xl px-3.5 py-2 text-sm leading-relaxed shadow-sm transition-transform duration-150 ${
+                  className={`min-w-10 rounded-[1.15rem] px-3.5 py-2 text-[14px] leading-relaxed shadow-sm transition-transform duration-150 sm:text-sm ${
                     isMine
                       ? "rounded-br-md bg-primary text-primary-content"
-                      : "rounded-bl-md border border-base-300/70 bg-base-200 text-base-content"
+                      : "rounded-bl-md border border-base-300/70 bg-base-100 text-base-content"
                   }`}
                 >
                   {isGroup && !isMine && senderName && (

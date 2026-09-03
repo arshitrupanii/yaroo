@@ -11,26 +11,26 @@ const ChatHeader = () => {
   const isPinned = !isGroup && pinnedUserIds.includes(selectedUser._id);
 
   return (
-    <div className="flex-shrink-0 border-b border-base-300/70 bg-base-100/95 px-2 py-2 sm:px-3">
+    <div className="flex-shrink-0 border-b border-base-300/70 bg-base-100/95 px-2.5 py-2 shadow-sm backdrop-blur-xl supports-[backdrop-filter]:bg-base-100/80 sm:px-3 lg:shadow-none">
       <div className="flex items-center justify-between">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <button
             onClick={() => setSelectedUser(null)}
-            className="btn btn-ghost btn-sm btn-square flex-shrink-0 rounded-xl lg:hidden"
+            className="btn btn-ghost btn-sm btn-square h-10 min-h-10 w-10 flex-shrink-0 rounded-full lg:hidden"
             aria-label="Back to contacts"
           >
-            <ArrowLeft className="size-4" />
+            <ArrowLeft className="size-5" />
           </button>
 
           {isGroup ? (
-            <div className="flex size-9 flex-shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-content">
-              <UsersRound className="size-4" />
+            <div className="flex size-10 flex-shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-content">
+              <UsersRound className="size-5" />
             </div>
           ) : (
             <AvatarInitials
               user={selectedUser}
               alt={selectedUser.firstname}
-              className="size-9"
+              className="size-10"
               textClassName="text-sm"
               showStatus
               isOnline={onlineUsers.includes(selectedUser._id)}
@@ -38,8 +38,8 @@ const ChatHeader = () => {
           )}
 
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-sm font-semibold leading-tight">{isGroup ? selectedUser.name : selectedUser.firstname}</h3>
-            <p className="text-xs text-base-content/60 truncate">
+            <h3 className="truncate text-[15px] font-semibold leading-tight">{isGroup ? selectedUser.name : selectedUser.firstname}</h3>
+            <p className="truncate text-xs text-base-content/60">
               {isGroup
                 ? `${selectedUser.members?.length || 0} members`
                 : isTyping ? "Typing..." : onlineUsers.includes(selectedUser._id) ? "Online" : "Offline"}
