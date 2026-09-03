@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { forwardRef, useRef, useState } from "react";
 import { useChatStore } from "../store/useChatstore";
 import { ImagePlus, Loader, SendHorizontal, X } from "lucide-react";
 import toast from "react-hot-toast";
 
 const MAX_IMAGE_SIZE_MB = 5;
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
-const MessageInput = () => {
+const MessageInput = forwardRef((_, forwardedInputRef) => {
   const [text, setText] = useState("");
   const [imagePreview, setImagePreview] = useState(null);
   const [btnLoading, setbtnLoading] = useState(false);
   const fileInputRef = useRef(null);
-  const textInputRef = useRef(null);
+  const fallbackInputRef = useRef(null);
+  const textInputRef = forwardedInputRef || fallbackInputRef;
   const typingTimerRef = useRef(null);
   const { emitStopTyping, emitTyping, sendMessage } = useChatStore();
 
@@ -26,8 +28,8 @@ const MessageInput = () => {
     const file = e.target.files[0];
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file");
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      toast.error("Choose a JPEG, PNG, WebP, or GIF image");
       e.target.value = "";
       return;
     }
@@ -64,6 +66,8 @@ const MessageInput = () => {
     e.preventDefault();
     if (!text.trim() && !imagePreview) return;
 
+    textInputRef.current?.focus({ preventScroll: true });
+
     try {
       setbtnLoading(true);
 
@@ -77,13 +81,8 @@ const MessageInput = () => {
       setImagePreview(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
 
-      setTimeout(() => {
-        textInputRef.current?.focus();
-      }, 100);
-    } catch {
-      setTimeout(() => {
-        textInputRef.current?.focus();
-      }, 100);
+    } catch (error) {
+      console.error("Failed to send message:", error);
     } finally {
       setbtnLoading(false);
     }
@@ -97,7 +96,7 @@ const MessageInput = () => {
   };
 
   return (
-    <div className="sticky bottom-0 z-10 w-full flex-shrink-0 border-t border-base-300/60 bg-base-100/90 px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-xl supports-[backdrop-filter]:bg-base-100/75 sm:p-3 sm:pb-3">
+    <div className="sticky bottom-0 z-10 w-full flex-shrink-0 border-t border-base-300/70 bg-base-100/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 sm:p-3">
       {imagePreview && (
         <div className="mb-2 flex items-center gap-2 px-1">
           <div className="relative">
@@ -108,10 +107,11 @@ const MessageInput = () => {
             />
             <button
               onClick={removeImage}
-              className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-base-300"
+              className="absolute -right-2 -top-2 flex size-7 items-center justify-center rounded-full bg-base-300 shadow-sm"
               type="button"
+              aria-label="Remove attached image"
             >
-              <X className="size-3" />
+              <X className="size-3.5" />
             </button>
           </div>
         </div>
@@ -135,9 +135,13 @@ const MessageInput = () => {
 
           <textarea
             ref={textInputRef}
-            className="max-h-28 min-h-10 w-full resize-none bg-transparent px-1 py-2.5 text-[15px] leading-5 outline-none placeholder:text-base-content/45 sm:text-sm"
-            placeholder="Message"
-            rows={1}
+            type="text"
+            className="input input-bordered min-h-10 w-full rounded-xl text-sm sm:min-h-11"
+            placeholder="Type a message..."
+            aria-label="Message"
+            autoComplete="off"
+            enterKeyHint="send"
+            maxLength={4000}
             value={text}
             onChange={handleTextChange}
             onKeyDown={handleTextKeyDown}
@@ -158,7 +162,8 @@ const MessageInput = () => {
         ) : (
           <button
             type="submit"
-            className="btn btn-primary btn-circle min-h-11 w-11 flex-shrink-0 rounded-full"
+            onPointerDown={(event) => event.preventDefault()}
+            className="btn btn-primary btn-square min-h-10 w-10 flex-shrink-0 rounded-xl sm:min-h-11 sm:w-11"
             disabled={!text.trim() && !imagePreview}
             aria-label="Send message"
           >
@@ -168,5 +173,7 @@ const MessageInput = () => {
       </form>
     </div>
   );
-};
+});
+
+MessageInput.displayName = "MessageInput";
 export default MessageInput;

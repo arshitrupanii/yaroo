@@ -2,13 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .chat-wallpaper {
+    background-color: hsl(var(--b1));
+    isolation: isolate;
+  }
+
+  .chat-wallpaper::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    content: "";
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 18px 18px, hsl(var(--bc) / 0.035) 1.5px, transparent 1.7px),
+      radial-gradient(circle at 10px 10px, hsl(var(--p) / 0.025) 1px, transparent 1.2px);
+    background-position: 0 0, 12px 12px;
+    background-size: 36px 36px, 28px 28px;
+  }
+}
+
 @layer base {
+  :root {
+    --app-height: 100dvh;
+  }
+
   html {
     scroll-behavior: smooth;
+    height: 100%;
   }
 
   body {
     @apply bg-base-100 text-base-content antialiased;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  body.chat-page-open {
+    height: var(--app-height);
+    overflow: hidden;
+    overscroll-behavior: none;
   }
 
   button,
@@ -16,6 +49,19 @@
   input,
   textarea {
     @apply transition-colors duration-150 ease-out;
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  @media (max-width: 767px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
   }
 
   * {

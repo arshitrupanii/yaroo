@@ -2,6 +2,10 @@ import { useState } from "react";
 import { useAuthStore } from "../store/useAuhstore";
 import { Camera, Mail, User } from "lucide-react";
 import AvatarInitials from "../components/AvatarInitials";
+import toast from "react-hot-toast";
+
+const MAX_PROFILE_IMAGE_SIZE_MB = 5;
+const ALLOWED_PROFILE_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 const ProfilePage = () => {
   const { authUser, isUpdatingProfile, updateProfile } = useAuthStore();
@@ -11,20 +15,32 @@ const ProfilePage = () => {
     const file = e.target.files[0];
     if (!file) return;
 
+    if (!ALLOWED_PROFILE_IMAGE_TYPES.has(file.type)) {
+      toast.error("Choose a JPEG, PNG, or WebP image");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_PROFILE_IMAGE_SIZE_MB * 1024 * 1024) {
+      toast.error(`Profile image must be ${MAX_PROFILE_IMAGE_SIZE_MB}MB or smaller`);
+      e.target.value = "";
+      return;
+    }
+
     const reader = new FileReader();
 
     reader.readAsDataURL(file);
 
     reader.onload = async () => {
       const base64Image = reader.result;
-      setSelectedImg(base64Image);
-      await updateProfile({ profilePicture: base64Image });
+      const didUpdate = await updateProfile({ profilePicture: base64Image });
+      if (didUpdate) setSelectedImg(base64Image);
     };
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-base-100">
-      <div className="max-w-2xl mx-auto px-4 py-10">
+    <div className="min-h-[calc(var(--app-height)-4rem)] bg-base-100">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
         <div className="space-y-8">
           <div>
             <h1 className="text-2xl font-semibold">Profile</h1>
@@ -71,7 +87,7 @@ const ProfilePage = () => {
                 <User className="w-4 h-4" />
                 Full Name
               </div>
-              <p className="input input-bordered flex items-center">{authUser?.firstname}</p>
+              <p className="input input-bordered flex min-w-0 items-center truncate">{authUser?.firstname}</p>
             </div>
 
             <div className="space-y-1.5">
@@ -79,7 +95,7 @@ const ProfilePage = () => {
                 <Mail className="w-4 h-4" />
                 Email Address
               </div>
-              <p className="input input-bordered flex items-center">{authUser?.email}</p>
+              <p className="input input-bordered flex min-w-0 items-center truncate">{authUser?.email}</p>
             </div>
 
             <div className="space-y-1.5">
@@ -87,7 +103,7 @@ const ProfilePage = () => {
                 <User className="w-4 h-4" />
                 Username
               </div>
-              <p className="input input-bordered flex items-center">@{authUser?.username || "not-set"}</p>
+              <p className="input input-bordered flex min-w-0 items-center truncate">@{authUser?.username || "not-set"}</p>
             </div>
           </div>
 

@@ -29,6 +29,27 @@ function App() {
   }, [checkAuth])
 
   useEffect(() => {
+    const updateViewportHeight = () => {
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight
+      document.documentElement.style.setProperty('--app-height', `${viewportHeight}px`)
+    }
+
+    updateViewportHeight()
+    window.addEventListener('resize', updateViewportHeight)
+    window.visualViewport?.addEventListener('resize', updateViewportHeight)
+
+    return () => {
+      window.removeEventListener('resize', updateViewportHeight)
+      window.visualViewport?.removeEventListener('resize', updateViewportHeight)
+    }
+  }, [])
+
+  useEffect(() => {
+    document.body.classList.toggle('chat-page-open', isChatPage)
+    return () => document.body.classList.remove('chat-page-open')
+  }, [isChatPage])
+
+  useEffect(() => {
     updateThemeBrand(theme);
   }, [theme]);
 
