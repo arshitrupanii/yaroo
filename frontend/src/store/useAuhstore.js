@@ -74,38 +74,6 @@ export const useAuthStore = create((set, get) => ({
     }
   },
 
-  forgotPassword: async (email) => {
-    set({ isLoading: true });
-
-    try {
-      const res = await Axiosinstance.post("/auth/forgot-password", { email });
-      toast.success("Reset link sent if the email exists");
-      return res.data;
-    } catch (error) {
-      toast.error(formatAuthError(error, "forgotPassword"));
-      return null;
-    } finally {
-      set({ isLoading: false });
-    }
-  },
-
-  resetPassword: async (token, password) => {
-    set({ isLoading: true });
-
-    try {
-      const res = await Axiosinstance.post(`/auth/reset-password/${token}`, { password });
-      set({ authUser: res.data });
-      toast.success("Password updated");
-      get().connectSocket();
-      return true;
-    } catch (error) {
-      toast.error(formatAuthError(error, "resetPassword"));
-      return false;
-    } finally {
-      set({ isLoading: false });
-    }
-  },
-
   updateProfile: async (data) => {
     set({ isLoading: true, isUpdatingProfile: true });
 

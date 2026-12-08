@@ -19,10 +19,6 @@ export const authMiddleware = async (req, res, next) => {
             throw new ApiError(401, 'Unauthorized user', { code: 'UNAUTHORIZED' });
         }
 
-        if (user.passwordChangedAt && decoded.iat * 1000 < user.passwordChangedAt.getTime()) {
-            throw new ApiError(401, 'Password changed recently. Please log in again', { code: 'TOKEN_STALE' });
-        }
-
         req.user = user;
         next();
 

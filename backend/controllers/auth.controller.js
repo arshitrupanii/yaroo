@@ -1,10 +1,8 @@
 import User from '../model/user.model.js';
 import bcrypt from 'bcryptjs';
-import crypto from 'crypto';
 import { generateToken } from '../lib/utils.js';
 import cloudinary from '../lib/cloudinary.js';
 import { ApiError } from '../lib/ApiError.js';
-import { sendPasswordResetEmail } from '../lib/email.js';
 
 const normalizeEmail = (email) => typeof email === 'string' ? email.trim().toLowerCase() : '';
 
@@ -28,7 +26,6 @@ const toPublicUser = (user) => ({
     createdAt: user.createdAt,
 });
 
-const forgotPasswordResponse = { message: 'If an account exists for that email, a password reset link has been created' };
 const MAX_PROFILE_IMAGE_BYTES = 5 * 1024 * 1024;
 const profileImagePattern = /^data:image\/(?:jpeg|png|webp);base64,([a-zA-Z0-9+/]+={0,2})$/;
 
@@ -185,76 +182,5 @@ export const updateProfile = async (req, res) => {
 export const checkAuth = async (req, res) => {
     const user = await User.findById(req.user._id);
     await ensureUsername(user);
-    return res.status(200).json(toPublicUser(user));
-};
-
-export const forgotPassword = async (req, res) => {
-    const email = normalizeEmail(req.body.email);
-
-    if (!email || !isValidEmail(email)) {
-        throw new ApiError(400, 'Valid email is required', { code: 'VALIDATION_ERROR' });
-    }
-
-    const user = await User.findOne({ email });
-
-    if (!user) {
-        return res.status(200).json(forgotPasswordResponse);
-    }
-
-    const resetToken = crypto.randomBytes(32).toString('hex');
-    const hashedToken = crypto.createHash('sha256').update(resetToken).digest('hex');
-
-    user.passwordResetToken = hashedToken;
-    user.passwordResetExpires = Date.now() + 15 * 60 * 1000;
-    await user.save({ validateBeforeSave: false });
-
-    const resetBaseUrl = process.env.PASSWORD_RESET_URL || process.env.FRONTEND_URL || 'http://localhost:5173';
-    const resetUrl = `${resetBaseUrl.replace(/\/$/, '')}/reset-password/${resetToken}`;
-
-    await sendPasswordResetEmail({ to: user.email, resetUrl });
-
-    if (process.env.NODE_ENV !== "production") {
-        return res.status(200).json({
-            ...forgotPasswordResponse,
-            resetToken,
-            resetUrl
-        });
-    }
-
-    return res.status(200).json(forgotPasswordResponse);
-};
-
-export const resetPassword = async (req, res) => {
-    const { token } = req.params;
-    const { password } = req.body;
-
-    if (!/^[a-f0-9]{64}$/i.test(token || '')) {
-        throw new ApiError(400, 'Reset token is required', { code: 'VALIDATION_ERROR' });
-    }
-
-    if (!isStrongPassword(password)) {
-        throw new ApiError(400, 'Password must be 8-128 characters and include uppercase, lowercase, and a number', { code: 'WEAK_PASSWORD' });
-    }
-
-    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
-
-    const user = await User.findOne({
-        passwordResetToken: hashedToken,
-        passwordResetExpires: { $gt: Date.now() }
-    }).select("+password +passwordResetToken +passwordResetExpires");
-
-    if (!user) {
-        throw new ApiError(400, 'Reset token is invalid or expired', { code: 'INVALID_RESET_TOKEN' });
-    }
-
-    const salt = await bcrypt.genSalt(12);
-    user.password = await bcrypt.hash(password, salt);
-    user.passwordResetToken = undefined;
-    user.passwordResetExpires = undefined;
-    user.passwordChangedAt = new Date(Date.now() - 1000);
-    await user.save();
-
-    generateToken(user._id, res);
-
     return res.status(200).json(toPublicUser(user));
 };

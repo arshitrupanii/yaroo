@@ -4,15 +4,12 @@ const friendlyMessages = {
   INVALID_CREDENTIALS: "Wrong email or password.",
   INVALID_ID: "Something looks invalid.",
   INVALID_JSON: "Something went wrong. Try again.",
-  INVALID_RESET_TOKEN: "Reset link expired. Request a new one.",
   INVALID_TOKEN: "Session expired. Sign in again.",
   NETWORK_ERROR: "Cannot reach the server.",
   NOT_FRIENDS: "Add this user as a friend before messaging.",
-  PASSWORD_RESET_RATE_LIMITED: "Too many reset requests. Try later.",
   PAYLOAD_TOO_LARGE: "That file is too large.",
   RATE_LIMITED: "Slow down a moment.",
   ROUTE_NOT_FOUND: "This action is unavailable.",
-  TOKEN_STALE: "Password changed. Sign in again.",
   UNAUTHORIZED: "Sign in to continue.",
   USER_EXISTS: "Email or username already taken.",
   VALIDATION_ERROR: "Please check the form and try again.",
@@ -20,10 +17,8 @@ const friendlyMessages = {
 };
 
 const authFallbacks = {
-  forgotPassword: "Could not send reset link.",
   login: "Could not sign in.",
   logout: "Could not sign out.",
-  resetPassword: "Could not reset password.",
   signup: "Could not create account.",
   updateProfile: "Could not update profile.",
 };

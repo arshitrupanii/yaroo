@@ -34,8 +34,8 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="flex min-h-[calc(var(--app-height)-4rem)] items-center justify-center bg-base-100 px-4 py-6 sm:py-8">
-      <div className="w-full max-w-md p-2 sm:p-4">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-base-200/40 px-4 py-6 sm:px-6 sm:py-10">
+      <div className="my-auto mx-auto w-full max-w-md rounded-2xl border border-base-300/70 bg-base-100 p-4 shadow-sm sm:p-8">
         <div className="w-full space-y-7">
           <div className="text-center mb-8">
             <div className="flex flex-col items-center gap-2 group">
@@ -110,12 +110,6 @@ const LoginPage = () => {
           </form>
 
           <div className="text-center">
-            <Link to="/forgot-password" className="link link-primary text-sm">
-              Forgot password?
-            </Link>
-          </div>
-
-          <div className="text-center">
             <p className="text-base-content/60">
               Don&apos;t have an account?{" "}
               <Link to="/signup" className="link link-primary">
@@ -125,7 +119,6 @@ const LoginPage = () => {
           </div>
         </div>
       </div>
-
     </div>
   );
 };

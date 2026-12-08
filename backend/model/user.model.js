@@ -31,17 +31,6 @@ const userSchema = new mongoose.Schema({
         type: String,
         default: ''
     },
-    passwordResetToken: {
-        type: String,
-        select: false
-    },
-    passwordResetExpires: {
-        type: Date,
-        select: false
-    },
-    passwordChangedAt: {
-        type: Date
-    },
     friends: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User'
@@ -58,7 +47,6 @@ const userSchema = new mongoose.Schema({
     timestamps: true
 });
 
-userSchema.index({ passwordResetToken: 1 });
 userSchema.index({ firstname: 1 });
 userSchema.index({ friends: 1 });
 userSchema.index({ friendRequestsSent: 1 });

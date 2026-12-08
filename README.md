@@ -43,7 +43,6 @@ MONGO_AUTO_INDEX=false
 PORT=5000
 JWT_SECRET=replace-with-a-random-32-plus-character-secret
 FRONTEND_URL=http://localhost:5173
-PASSWORD_RESET_URL=http://localhost:5173
 ```
 
 Frontend variables for local development:
@@ -52,18 +51,6 @@ Frontend variables for local development:
 VITE_API_URL=http://localhost:5000/api
 VITE_BACKEND_URL=http://localhost:5000
 ```
-
-## Email Setup
-
-Resend is the recommended production email provider:
-
-```env
-EMAIL_PROVIDER=resend
-RESEND_API_KEY=your_resend_api_key
-EMAIL_FROM="Yaroo <noreply@yourdomain.com>"
-```
-
-Do not commit API keys. If a key is shared publicly or pasted into chat, revoke it and create a new one.
 
 ## Production
 

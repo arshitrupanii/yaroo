@@ -240,7 +240,7 @@ const Sidebar = () => {
                 onClick={() => setFilterMode(mode)}
                 className={`btn btn-xs h-7 min-h-7 w-full rounded-full px-1.5 capitalize ${filterMode === mode ? "btn-primary" : "btn-ghost text-base-content/70"}`}
               >
-                {mode === "pinned" && <Pin className="size-3" />}
+                
                 <span className="truncate">{mode}</span>
               </button>
             ))}

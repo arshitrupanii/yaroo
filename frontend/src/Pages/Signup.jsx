@@ -11,7 +11,6 @@ import {
 import { Link } from "react-router-dom";
 import BrandLogo from "../components/BrandLogo";
 import toast from "react-hot-toast";
-import PasswordChecklist from "../components/PasswordChecklist";
 import {
   isStrongPassword,
   isValidEmail,
@@ -27,7 +26,6 @@ const SignUpPage = () => {
     username: "",
     email: "",
     password: "",
-    confirmPassword: "",
   });
 
   const { signup, isLoading } = useAuthStore();
@@ -40,10 +38,7 @@ const SignUpPage = () => {
     if (!isValidEmail(formData.email)) return toast.error("Enter a valid email.");
     if (!formData.password) return toast.error("Create a password.");
     if (!isStrongPassword(formData.password))
-      return toast.error("Use 8+ chars with upper, lower and number.");
-    if (formData.password !== formData.confirmPassword) {
-      return toast.error("Passwords do not match.");
-    }
+      return toast.error("Invalid password.");
 
     return true;
   };
@@ -62,8 +57,8 @@ const SignUpPage = () => {
   };
 
   return (
-    <div className="flex min-h-[calc(var(--app-height)-4rem)] items-center justify-center bg-base-100 px-4 py-6 sm:py-8">
-      <div className="w-full max-w-md p-2 sm:p-4">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-base-200/40 px-4 py-6 sm:px-6 sm:py-10">
+      <div className="my-auto mx-auto w-full max-w-md rounded-2xl border border-base-300/70 bg-base-100 p-4 shadow-sm sm:p-8">
         <div className="w-full space-y-7">
           <div className="text-center mb-8">
             <div className="flex flex-col items-center gap-2 group">
@@ -172,30 +167,6 @@ const SignUpPage = () => {
                   )}
                 </button>
               </div>
-              <div className="mt-3">
-                <PasswordChecklist password={formData.password} />
-              </div>
-            </div>
-
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-medium">Confirm Password</span>
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="size-5 text-base-content/40" />
-                </div>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  className="input input-bordered w-full pl-10"
-                  placeholder="Confirm password"
-                  autoComplete="new-password"
-                  value={formData.confirmPassword}
-                  onChange={(e) =>
-                    setFormData({ ...formData, confirmPassword: e.target.value })
-                  }
-                />
-              </div>
             </div>
 
             <button
@@ -224,7 +195,6 @@ const SignUpPage = () => {
           </div>
         </div>
       </div>
-
     </div>
   );
 };

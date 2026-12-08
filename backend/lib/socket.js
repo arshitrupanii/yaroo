@@ -143,13 +143,9 @@ io.use(async (socket, next) => {
     if (!token) return next(new Error("Unauthorized socket"));
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET, verifyTokenOptions);
-    const user = await User.findById(decoded.userId).select("passwordChangedAt");
+    const user = await User.findById(decoded.userId).select("_id");
 
     if (!user) return next(new Error("Unauthorized socket"));
-
-    if (user.passwordChangedAt && decoded.iat * 1000 < user.passwordChangedAt.getTime()) {
-      return next(new Error("Unauthorized socket"));
-    }
 
     socket.userId = decoded.userId;
     return next();
