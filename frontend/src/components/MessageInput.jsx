@@ -1,4 +1,4 @@
-import { forwardRef, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import { useChatStore } from "../store/useChatstore";
 import { ImagePlus, Loader, SendHorizontal, X } from "lucide-react";
 import toast from "react-hot-toast";
