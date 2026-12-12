@@ -23,7 +23,20 @@ const normalizeError = (error) => {
     }
 
     if (error.code === 11000) {
-        const fields = Object.keys(error.keyPattern || {});
+        const keyPatternFields = Object.keys(error.keyPattern || {});
+        const fields = keyPatternFields.length
+            ? keyPatternFields
+            : Object.keys(error.keyValue || {});
+        if (fields.includes('username')) {
+            return new ApiError(409, 'Username already taken', { code: 'USERNAME_TAKEN' });
+        }
+
+        if (fields.includes('email')) {
+            return new ApiError(409, 'Unable to create account with those details', {
+                code: 'ACCOUNT_UNAVAILABLE'
+            });
+        }
+
         return new ApiError(409, 'Duplicate value already exists', {
             code: 'DUPLICATE_VALUE',
             details: fields.map((field) => ({ field, message: `${field} already exists` }))

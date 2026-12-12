@@ -150,7 +150,7 @@ const ChatContainer = () => {
 
   if (isMessagesLoading) {
     return (
-      <div className="flex-1 flex flex-col overflow-hidden bg-base-100">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-base-100">
         <ChatHeader />
         <MessageSkeleton />
         <MessageInput />
@@ -159,7 +159,7 @@ const ChatContainer = () => {
   }
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-base-100">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-base-100">
       <ChatHeader />
 
       <div className="chat-wallpaper relative min-h-0 flex-1 overflow-hidden">

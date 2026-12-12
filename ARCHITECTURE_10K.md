@@ -4,12 +4,10 @@ This is the production target architecture for supporting about 10,000 concurren
 
 ## Runtime Topology
 
-- Run multiple Node.js API instances behind a load balancer.
+- Run one Node.js API instance for realtime state.
 - Enable WebSocket support on the load balancer.
-- Use sticky sessions when long polling is enabled. If the load balancer cannot do sticky sessions, force websocket-only transport at the edge.
-- Set `REDIS_URL` in production so Socket.IO uses the Redis adapter for cross-instance events.
 - Keep MongoDB as the source of truth for users, friendships, messages, delivery state, and unread state.
-- Use Redis for Socket.IO pub/sub, realtime fan-out, and lightweight online presence.
+- Realtime fan-out and online presence remain process-local.
 
 ## Realtime Flow
 
@@ -19,18 +17,17 @@ Each authenticated socket joins a stable room:
 user:<userId>
 ```
 
-Message, friend, typing, seen, edit, and delete events emit to user rooms instead of local socket IDs. With the Redis adapter enabled, emitting to `user:<id>` reaches the user even if their socket is connected to another Node.js instance.
+Message, friend, typing, seen, edit, and delete events emit to user rooms instead of local socket IDs.
 
 ## Implemented In This Repo
 
-- Optional Redis Socket.IO adapter in `backend/lib/socket.js`.
 - JWT cookie authentication for sockets.
 - Stale-token and deleted-user rejection on socket connect.
-- Cluster-safe helpers:
+- Realtime helpers:
   - `emitToUser`
   - `emitToUsers`
   - `emitToUserWithAck`
-- Redis-backed online presence via `yaroo:online-users` when `REDIS_URL` is set.
+- In-memory online presence for the active backend process.
 - Message and friend controllers now use room-based emits.
 - CORS allows `PATCH`, which is required by realtime read receipts.
 - Client sockets send credentials and no longer trust a spoofable `userId` query.
@@ -42,11 +39,9 @@ NODE_ENV=production
 MONGODB_URI=<mongodb atlas or replica set uri>
 JWT_SECRET=<32+ character secret>
 FRONTEND_URL=https://your-domain.com
-REDIS_URL=redis://default:<password>@<redis-host>:6379
 MONGO_AUTO_INDEX=false
 ```
 
-`REDIS_URL` is optional for a single backend instance, but it is required before running multiple backend instances for the 10k concurrent chat target.
 
 Run indexes during deploy or maintenance:
 
@@ -58,9 +53,8 @@ npm run db:indexes
 
 For 10k concurrent users, start with:
 
-- 2-4 Node.js instances.
-- 1-2 vCPU and 1-2 GB RAM per instance as a baseline.
-- Redis with enough connection headroom for Socket.IO pub/sub clients.
+- 1 Node.js instance sized for the expected Socket.IO and HTTP load.
+- 1-2 vCPU and 1-2 GB RAM as a baseline.
 - MongoDB Atlas M10+ or equivalent, then scale based on slow queries and connection pressure.
 - CDN/object storage for media. Cloudinary already handles uploaded images.
 

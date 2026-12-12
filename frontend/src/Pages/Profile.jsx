@@ -39,7 +39,7 @@ const ProfilePage = () => {
   };
 
   return (
-    <div className="min-h-[calc(var(--app-height)-4rem)] bg-base-100">
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-base-100">
       <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
         <div className="space-y-8">
           <div>

@@ -60,13 +60,13 @@ function App() {
   }, [authUser, socket, subscribeToMessages, unsubscribeFromMessages]);
 
   if(isCheckingAuth && !authUser) return(
-    <div data-theme={theme} className='flex h-[100dvh] items-center justify-center bg-base-100 text-base-content'>
+    <div data-theme={theme} className='flex h-[var(--app-height)] items-center justify-center bg-base-100 text-base-content'>
       <Loader className='animate-spin text-primary' size={42} />
     </div>
   )
 
   return (
-    <div data-theme={theme} className="flex h-[100dvh] flex-col overflow-hidden bg-base-100 text-base-content">
+    <div data-theme={theme} className="flex h-[var(--app-height)] flex-col overflow-hidden bg-base-100 text-base-content">
       <div className={isMobileChatOpen ? "hidden lg:block" : "block"}>
         <Navbar />
       </div>
@@ -76,13 +76,14 @@ function App() {
         <Route path="/login" element={!authUser ? <LoginPage /> : <Navigate to="/" />} />
         <Route path="/signup" element={!authUser ? <Signup /> : <Navigate to="/" />} />
         <Route path="/profile" element={authUser ? <Profile /> : <Navigate to="/login" />} />
-        <Route path="/setting" element={ <SettingPage /> } />
+        <Route path="/setting" element={<SettingPage />} />
       </Routes>
       <Toaster
         position="top-center"
         toastOptions={{
           duration: 3000,
           style: {
+            width: "calc(100vw - 2rem)",
             maxWidth: "360px",
             borderRadius: "8px",
             background: "hsl(var(--b1))",

@@ -4,6 +4,8 @@ import toast from "react-hot-toast";
 import { io } from "socket.io-client";
 import { formatAuthError } from "../lib/apiError";
 
+let authCheckPromise = null;
+let authRequestInFlight = false;
 
 export const useAuthStore = create((set, get) => ({
   authUser: null,
@@ -13,21 +15,32 @@ export const useAuthStore = create((set, get) => ({
   onlineUsers: [],
   socket: null,
 
-  checkAuth: async () => {
-    try {
-      const res = await Axiosinstance.get("/auth/check");
+  checkAuth: () => {
+    if (authCheckPromise) return authCheckPromise;
 
-      set({ authUser: res.data })
+    authCheckPromise = (async () => {
+      try {
+        const res = await Axiosinstance.get("/auth/check");
 
-      get().connectSocket();
-    } catch {
-      set({ authUser: null });
-    } finally {
-      set({ isCheckingAuth: false })
-    }
+        set({ authUser: res.data });
+        get().connectSocket();
+      } catch (error) {
+        set({ authUser: null });
+        if (error?.response?.status !== 401) {
+          toast.error(formatAuthError(error, "checkAuth"));
+        }
+      } finally {
+        set({ isCheckingAuth: false });
+        authCheckPromise = null;
+      }
+    })();
+
+    return authCheckPromise;
   },
 
   signup: async (data) => {
+    if (authRequestInFlight) return;
+    authRequestInFlight = true;
     set({ isLoading: true });
 
     try {
@@ -40,11 +53,14 @@ export const useAuthStore = create((set, get) => ({
     } catch (error) {
       toast.error(formatAuthError(error, "signup"));
     } finally {
+      authRequestInFlight = false;
       set({ isLoading: false });
     }
   },
 
   login: async (data) => {
+    if (authRequestInFlight) return;
+    authRequestInFlight = true;
     set({ isLoading: true });
 
     try {
@@ -57,6 +73,7 @@ export const useAuthStore = create((set, get) => ({
     } catch (error) {
       toast.error(formatAuthError(error, "login"));
     } finally {
+      authRequestInFlight = false;
       set({ isLoading: false });
     }
   },
@@ -96,7 +113,7 @@ export const useAuthStore = create((set, get) => ({
     try {
       const { authUser } = get();
       
-      if (!authUser || get().socket?.connected) return;
+      if (!authUser || get().socket) return;
       
       const socket = io(SOCKET_URL, {
         autoConnect: false,
@@ -109,24 +126,26 @@ export const useAuthStore = create((set, get) => ({
         transports: ["websocket", "polling"],
       });
       
-      socket.connect();
-      
-      set({ socket: socket });
-
       socket.on("getOnlineUsers", (userIds) => {
         set({ onlineUsers: userIds });
       });
 
       socket.on("connect_error", (error) => {
+        if (get().socket !== socket) return;
+
         if (error.message === "Unauthorized socket") {
           socket.disconnect();
-          set({ socket: null, onlineUsers: [] });
+          set({ authUser: null, socket: null, onlineUsers: [] });
+          toast.error("Session expired. Sign in again.");
         }
 
         if (import.meta.env.MODE === "development") {
           console.error("Socket connection error:", error.message);
         }
       });
+
+      set({ socket });
+      socket.connect();
     } catch (error) {
       if (import.meta.env.MODE === "development") {
         console.error("Error connecting socket:", error);

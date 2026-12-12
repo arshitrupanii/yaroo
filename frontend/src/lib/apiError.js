@@ -1,34 +1,40 @@
 const friendlyMessages = {
-  AUTH_RATE_LIMITED: "Too many tries. Wait a few minutes.",
-  DUPLICATE_VALUE: "That is already taken.",
+  AUTH_RATE_LIMITED: "Too many tries. Wait a bit.",
+  DUPLICATE_VALUE: "Already taken.",
   INVALID_CREDENTIALS: "Wrong email or password.",
-  INVALID_ID: "Something looks invalid.",
-  INVALID_JSON: "Something went wrong. Try again.",
+  INVALID_EMAIL: "Invalid email.",
+  INVALID_ID: "Invalid request.",
+  INVALID_JSON: "Try again.",
   INVALID_TOKEN: "Session expired. Sign in again.",
-  NETWORK_ERROR: "Cannot reach the server.",
+  INVALID_NAME: "Name must be 2-30 chars.",
+  INVALID_USERNAME: "Use 3-24 chars: letters, numbers, underscores.",
+  MISSING_FIELDS: "Fill in all fields.",
+  NETWORK_ERROR: "Connection failed.",
   NOT_FRIENDS: "Add this user as a friend before messaging.",
   PAYLOAD_TOO_LARGE: "That file is too large.",
   RATE_LIMITED: "Slow down a moment.",
   ROUTE_NOT_FOUND: "This action is unavailable.",
   UNAUTHORIZED: "Sign in to continue.",
-  USER_EXISTS: "Email or username already taken.",
-  VALIDATION_ERROR: "Please check the form and try again.",
-  WEAK_PASSWORD: "Use a stronger password.",
+  ACCOUNT_UNAVAILABLE: "Could not create account.",
+  USERNAME_TAKEN: "Username taken. Try another.",
+  VALIDATION_ERROR: "Check your details.",
+  WEAK_PASSWORD: "Use 8-128 chars, upper/lowercase, and a number.",
 };
 
 const authFallbacks = {
-  login: "Could not sign in.",
-  logout: "Could not sign out.",
-  signup: "Could not create account.",
-  updateProfile: "Could not update profile.",
+  checkAuth: "Could not check session.",
+  login: "Sign-in failed.",
+  logout: "Sign-out failed.",
+  signup: "Sign-up failed.",
+  updateProfile: "Profile update failed.",
 };
 
 const detailMessages = {
-  email: "Enter a valid email.",
-  firstname: "Enter your full name.",
+  email: "Invalid email.",
+  firstname: "Enter your name.",
   password: "Check your password.",
-  profilePicture: "Choose a profile photo.",
-  username: "Choose a valid username.",
+  profilePicture: "Choose a photo.",
+  username: "Invalid username.",
 };
 
 const MAX_ERROR_LENGTH = 88;

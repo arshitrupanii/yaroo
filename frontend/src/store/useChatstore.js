@@ -21,6 +21,7 @@ const savePinnedUserIds = (pinnedUserIds) => {
 
 let usersAbortController = null;
 let usersRequestId = 0;
+let discoverRequestId = 0;
 let messageSocketHandlers = null;
 
 const normalizeMessages = (messages) => {
@@ -138,6 +139,10 @@ const addNotificationToList = (notifications, notification) => {
 export const useChatStore = create((set, get) => ({
   messages: [],
   users: [],
+  discoverUsers: [],
+  discoverPage: 0,
+  discoverHasMore: true,
+  isDiscoverLoading: false,
   groups: [],
   notifications: [],
   unreadNotificationCount: 0,
@@ -221,6 +226,39 @@ export const useChatStore = create((set, get) => ({
     }
   },
 
+  getDiscoverUsers: async ({ reset = false } = {}) => {
+    if (get().isDiscoverLoading && !reset) return;
+
+    const requestId = ++discoverRequestId;
+    const page = reset ? 1 : get().discoverPage + 1;
+    set({
+      isDiscoverLoading: true,
+      ...(reset ? { discoverUsers: [], discoverPage: 0, discoverHasMore: true } : {}),
+    });
+
+    try {
+      const res = await Axiosinstance.get("/messages/discover", { params: { page } });
+      if (requestId !== discoverRequestId) return;
+
+      set((state) => ({
+        discoverUsers: reset
+          ? res.data.users
+          : [
+              ...state.discoverUsers,
+              ...res.data.users.filter((user) => !state.discoverUsers.some((existing) => existing._id === user._id)),
+            ],
+        discoverPage: res.data.page,
+        discoverHasMore: res.data.hasMore,
+      }));
+    } catch (error) {
+      if (requestId !== discoverRequestId) return;
+      logStoreError("error in discover users : ", error);
+      toast.error(formatApiError(error, "Could not load people to discover"));
+    } finally {
+      if (requestId === discoverRequestId) set({ isDiscoverLoading: false });
+    }
+  },
+
   getFriendRequests: async () => {
     try {
       const res = await Axiosinstance.get("/friends");
@@ -237,6 +275,7 @@ export const useChatStore = create((set, get) => ({
       toast.success("Friend request sent");
       await get().getFriendRequests();
       await get().getUsers();
+      await get().getDiscoverUsers({ reset: true });
     } catch (error) {
       toast.error(formatApiError(error, "Could not send friend request"));
     }
@@ -248,6 +287,7 @@ export const useChatStore = create((set, get) => ({
       toast.success("Friend request accepted");
       await get().getFriendRequests();
       await get().getUsers();
+      await get().getDiscoverUsers({ reset: true });
     } catch (error) {
       toast.error(formatApiError(error, "Could not accept friend request"));
     }

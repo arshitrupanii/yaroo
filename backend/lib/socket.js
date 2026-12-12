@@ -1,6 +1,4 @@
 import { Server } from "socket.io";
-import { createAdapter } from "@socket.io/redis-adapter";
-import { createClient } from "redis";
 import http from "http";
 import express from "express";
 import dotenv from "dotenv";
@@ -36,8 +34,6 @@ const io = new Server(server, {
 });
 
 const userSocketMap = {};
-let redisClients = null;
-const ONLINE_USERS_KEY = "yaroo:online-users";
 const TYPING_AUTH_TTL_MS = 60 * 1000;
 
 const userRoom = (userId) => `user:${userId}`;
@@ -59,57 +55,7 @@ export function emitToUserWithAck(userId, event, payload, timeoutMs = 5000, call
   io.to(userRoom(userId.toString())).timeout(timeoutMs).emit(event, payload, callback);
 }
 
-export async function configureSocketAdapter() {
-  if (!process.env.REDIS_URL) {
-    if (process.env.NODE_ENV !== "test") {
-      console.warn("REDIS_URL not set. Socket.IO is running in single-instance mode.");
-    }
-    return;
-  }
-
-  const pubClient = createClient({ url: process.env.REDIS_URL });
-  const subClient = pubClient.duplicate();
-
-  pubClient.on("error", (error) => console.error(`Redis pub client error: ${error.message}`));
-  subClient.on("error", (error) => console.error(`Redis sub client error: ${error.message}`));
-
-  await Promise.all([pubClient.connect(), subClient.connect()]);
-  io.adapter(createAdapter(pubClient, subClient));
-  redisClients = { pubClient, subClient };
-
-  console.log("Socket.IO Redis adapter connected");
-}
-
-export async function closeSocketAdapter() {
-  if (!redisClients) return;
-
-  await Promise.allSettled([
-    redisClients.pubClient.quit(),
-    redisClients.subClient.quit(),
-  ]);
-  redisClients = null;
-}
-
-async function incrementOnlineUser(userId) {
-  if (redisClients?.pubClient) {
-    await redisClients.pubClient.hIncrBy(ONLINE_USERS_KEY, userId.toString(), 1);
-  }
-}
-
-async function decrementOnlineUser(userId) {
-  if (!redisClients?.pubClient) return;
-
-  const nextCount = await redisClients.pubClient.hIncrBy(ONLINE_USERS_KEY, userId.toString(), -1);
-  if (nextCount <= 0) {
-    await redisClients.pubClient.hDel(ONLINE_USERS_KEY, userId.toString());
-  }
-}
-
 async function getOnlineUserIds() {
-  if (redisClients?.pubClient) {
-    return redisClients.pubClient.hKeys(ONLINE_USERS_KEY);
-  }
-
   return Object.keys(userSocketMap);
 }
 
@@ -165,11 +111,6 @@ io.on("connection", async (socket) => {
     if (!userSocketMap[userId]) userSocketMap[userId] = new Set();
     userSocketMap[userId].add(socket.id);
     socket.join(userRoom(userId));
-    try {
-      await incrementOnlineUser(userId);
-    } catch (error) {
-      logSocketError("Failed to update online presence", error);
-    }
   }
 
   await emitOnlineUsers();
@@ -211,11 +152,6 @@ io.on("connection", async (socket) => {
     if (userId && userSocketMap[userId]) {
       userSocketMap[userId].delete(socket.id);
       if (userSocketMap[userId].size === 0) delete userSocketMap[userId];
-      try {
-        await decrementOnlineUser(userId);
-      } catch (error) {
-        logSocketError("Failed to update online presence", error);
-      }
     }
     await emitOnlineUsers();
   });

@@ -1,4 +1,4 @@
-import { forwardRef, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import { useChatStore } from "../store/useChatstore";
 import { ImagePlus, Loader, SendHorizontal, X } from "lucide-react";
 import toast from "react-hot-toast";
@@ -22,7 +22,7 @@ const MessageInput = forwardRef((_, forwardedInputRef) => {
 
     input.style.height = "auto";
     input.style.height = `${Math.min(input.scrollHeight, 104)}px`;
-  }, [text]);
+  }, [text, textInputRef]);
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];

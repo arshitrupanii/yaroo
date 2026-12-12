@@ -1,5 +1,5 @@
 const requiredEnvVars = ["MONGODB_URI", "JWT_SECRET"];
-const productionRecommendedEnvVars = ["FRONTEND_URL", "REDIS_URL"];
+const productionRecommendedEnvVars = ["FRONTEND_URL"];
 
 const optionalEnvVars = [
   "PORT",
@@ -14,7 +14,6 @@ const optionalEnvVars = [
   "MONGO_MAX_IDLE_TIME_MS",
   "MONGO_SERVER_SELECTION_TIMEOUT_MS",
   "MONGO_SOCKET_TIMEOUT_MS",
-  "REDIS_URL",
   "LOG_CLIENT_ERRORS",
   "EXPOSE_ERROR_STACK",
 ];
@@ -34,7 +33,7 @@ export const validateEnv = () => {
     const missingRecommended = productionRecommendedEnvVars.filter((key) => !process.env[key]?.trim());
     if (missingRecommended.length > 0) {
       console.warn(`Missing recommended production env var(s): ${missingRecommended.join(", ")}`);
-      console.warn("App will start, but cross-origin frontend access or multi-instance realtime scaling may be limited.");
+      console.warn("App will start, but cross-origin frontend access may be limited.");
     }
   }
 };

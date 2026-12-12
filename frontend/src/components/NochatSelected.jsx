@@ -1,6 +1,7 @@
-import { MessageCircleHeart, Pin, Search, UserPlus } from "lucide-react";
+import { Compass, MessageCircleHeart, Pin, Search, UserPlus } from "lucide-react";
+import PropTypes from "prop-types";
 
-const NoChatSelected = () => {
+const NoChatSelected = ({ onDiscover }) => {
   return (
     <div className="flex w-full flex-1 flex-col items-center justify-center bg-base-100 p-8">
       <div className="max-w-sm space-y-5 text-center">
@@ -11,7 +12,7 @@ const NoChatSelected = () => {
         <div className="space-y-2">
           <h2 className="text-lg font-semibold">Welcome to Yaroo</h2>
           <p className="text-sm text-base-content/60">
-            Select a friend to chat, search usernames, or pin important chats.
+            Find people in Discover and send a friend request to start a conversation.
           </p>
         </div>
 
@@ -29,9 +30,17 @@ const NoChatSelected = () => {
             Pin
           </div>
         </div>
+        <button type="button" onClick={onDiscover} className="btn btn-primary btn-sm rounded-lg">
+          <Compass className="size-4" />
+          Discover people
+        </button>
       </div>
     </div>
   );
+};
+
+NoChatSelected.propTypes = {
+  onDiscover: PropTypes.func.isRequired,
 };
 
 export default NoChatSelected;

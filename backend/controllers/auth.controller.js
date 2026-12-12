@@ -53,25 +53,26 @@ const ensureUsername = async (user) => {
 };
 
 export const signup = async (req, res) => {
-    const { firstname, email, password, username } = req.body;
+    const { firstname, email, password, username } = req.body || {};
     const normalizedEmail = normalizeEmail(email);
-    const trimmedFirstname = firstname?.trim();
-    const normalizedUsername = username?.trim().toLowerCase() || normalizedEmail?.split('@')[0]?.replace(/[^a-z0-9_]/g, '').slice(0, 20);
+    const trimmedFirstname = typeof firstname === 'string' ? firstname.trim() : '';
+    const normalizedUsername = (typeof username === 'string' ? username.trim().toLowerCase() : '') ||
+        normalizedEmail?.split('@')[0]?.replace(/[^a-z0-9_]/g, '').slice(0, 20);
 
     if (!trimmedFirstname || !normalizedEmail || !password) {
-        throw new ApiError(400, 'All fields are required', { code: 'VALIDATION_ERROR' });
+        throw new ApiError(400, 'All fields are required', { code: 'MISSING_FIELDS' });
     }
 
     if (trimmedFirstname.length < 2 || trimmedFirstname.length > 30) {
-        throw new ApiError(400, 'Firstname must be between 2 and 30 characters', { code: 'VALIDATION_ERROR' });
+        throw new ApiError(400, 'Name must be between 2 and 30 characters', { code: 'INVALID_NAME' });
     }
 
     if (normalizedEmail.length > 254 || !isValidEmail(normalizedEmail)) {
-        throw new ApiError(400, 'Invalid email format', { code: 'VALIDATION_ERROR' });
+        throw new ApiError(400, 'Invalid email format', { code: 'INVALID_EMAIL' });
     }
 
     if (!/^[a-z0-9_]{3,24}$/.test(normalizedUsername)) {
-        throw new ApiError(400, 'Username must be 3-24 characters and only use letters, numbers, or underscore', { code: 'VALIDATION_ERROR' });
+        throw new ApiError(400, 'Username must be 3-24 characters and only use letters, numbers, or underscore', { code: 'INVALID_USERNAME' });
     }
 
     if (!isStrongPassword(password)) {
@@ -83,7 +84,11 @@ export const signup = async (req, res) => {
     });
 
     if (existingUser) {
-        throw new ApiError(409, existingUser.email === normalizedEmail ? 'User already exists' : 'Username already taken', { code: 'USER_EXISTS' });
+        if (existingUser.username === normalizedUsername && existingUser.email !== normalizedEmail) {
+            throw new ApiError(409, 'Username already taken', { code: 'USERNAME_TAKEN' });
+        }
+
+        throw new ApiError(409, 'Unable to create account with those details', { code: 'ACCOUNT_UNAVAILABLE' });
     }
 
     const salt = await bcrypt.genSalt(12);
@@ -102,15 +107,15 @@ export const signup = async (req, res) => {
 };
 
 export const login = async (req, res) => {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
     const normalizedEmail = normalizeEmail(email);
 
     if (!normalizedEmail || typeof password !== 'string' || !password || password.length > 128) {
-        throw new ApiError(400, 'All fields are required', { code: 'VALIDATION_ERROR' });
+        throw new ApiError(400, 'All fields are required', { code: 'MISSING_FIELDS' });
     }
 
     if (normalizedEmail.length > 254 || !isValidEmail(normalizedEmail)) {
-        throw new ApiError(400, 'Invalid email format', { code: 'VALIDATION_ERROR' });
+        throw new ApiError(400, 'Invalid email format', { code: 'INVALID_EMAIL' });
     }
 
     const user = await User.findOne({ email: normalizedEmail }).select("+password");
@@ -125,9 +130,9 @@ export const login = async (req, res) => {
         throw new ApiError(400, 'Invalid email or password', { code: 'INVALID_CREDENTIALS' });
     }
 
-    generateToken(user._id, res);
-
     await ensureUsername(user);
+
+    generateToken(user._id, res);
 
     return res.status(200).json(toPublicUser(user));
 };
@@ -181,6 +186,10 @@ export const updateProfile = async (req, res) => {
 
 export const checkAuth = async (req, res) => {
     const user = await User.findById(req.user._id);
+    if (!user) {
+        throw new ApiError(401, 'Unauthorized user', { code: 'UNAUTHORIZED' });
+    }
+
     await ensureUsername(user);
     return res.status(200).json(toPublicUser(user));
 };

@@ -3,7 +3,6 @@ import { useAuthStore } from "../store/useAuhstore";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import toast from "react-hot-toast";
-import BrandLogo from "../components/BrandLogo";
 import { isValidEmail, normalizeEmail } from "../lib/authValidation";
 
 const LoginPage = () => {
@@ -15,15 +14,16 @@ const LoginPage = () => {
   const { login, isLoading } = useAuthStore();
 
   const validateForm = () => {
-    if (!formData.email.trim()) return toast.error("Enter your email.");
-    if (!isValidEmail(formData.email)) return toast.error("Enter a valid email.");
-    if (!formData.password) return toast.error("Enter your password.");
+    if (!formData.email.trim()) return toast.error("Enter email.");
+    if (!isValidEmail(formData.email)) return toast.error("Invalid email.");
+    if (!formData.password) return toast.error("Enter password.");
 
     return true;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLoading) return;
     const success = validateForm();
     if (success === true) {
       await login({
@@ -34,20 +34,16 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-base-200/40 px-4 py-6 sm:px-6 sm:py-10">
-      <div className="my-auto mx-auto w-full max-w-md rounded-2xl border border-base-300/70 bg-base-100 p-4 shadow-sm sm:p-8">
-        <div className="w-full space-y-7">
-          <div className="text-center mb-8">
-            <div className="flex flex-col items-center gap-2 group">
-              <BrandLogo size="md" className="transition-transform duration-200 group-hover:-translate-y-0.5" />
-              <h1 className="text-2xl font-bold mt-2">Welcome Back</h1>
-              <p className="text-base-content/60">Sign in to your account</p>
-            </div>
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4 sm:px-6 sm:py-8">
+      <div className="my-auto mx-auto w-full max-w-md rounded-2xl border border-base-300/70 bg-base-100 p-5 shadow-sm sm:p-7">
+        <div className="w-full space-y-6">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold">Sign in</h1>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form noValidate onSubmit={handleSubmit} aria-busy={isLoading} className="space-y-5">
             <div className="form-control">
-              <label className="label">
+              <label className="label" htmlFor="login-email">
                 <span className="label-text font-medium">Email</span>
               </label>
               <div className="relative">
@@ -56,7 +52,10 @@ const LoginPage = () => {
                 </div>
                 <input
                   type="email"
-                  className={`input input-bordered w-full pl-10`}
+                  id="login-email"
+                  required
+                  maxLength={254}
+                  className="input input-bordered w-full pl-10"
                   placeholder="you@example.com"
                   autoComplete="email"
                   inputMode="email"
@@ -67,7 +66,7 @@ const LoginPage = () => {
             </div>
 
             <div className="form-control">
-              <label className="label">
+              <label className="label" htmlFor="login-password">
                 <span className="label-text font-medium">Password</span>
               </label>
               <div className="relative">
@@ -76,7 +75,10 @@ const LoginPage = () => {
                 </div>
                 <input
                   type={showPassword ? "text" : "password"}
-                  className={`input input-bordered w-full pl-10 pr-10`}
+                  id="login-password"
+                  required
+                  maxLength={128}
+                  className="input input-bordered w-full pl-10 pr-10"
                   placeholder="Password"
                   autoComplete="current-password"
                   value={formData.password}
@@ -84,7 +86,8 @@ const LoginPage = () => {
                 />
                 <button
                   type="button"
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 flex items-center rounded-r-lg px-3 text-base-content/50 hover:text-base-content focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
@@ -100,8 +103,8 @@ const LoginPage = () => {
             <button type="submit" className="btn btn-primary w-full" disabled={isLoading}>
               {isLoading ? (
                 <>
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                  Loading...
+                  <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                    Signing in...
                 </>
               ) : (
                 "Sign in"

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useChatStore } from "../store/useChatstore";
 import { useAuthStore } from "../store/useAuhstore.js";
-import { Check, Inbox, Pin, PinOff, Plus, UserPlus, UsersRound, X } from "lucide-react";
+import { Check, Compass, Inbox, Pin, PinOff, Plus, UserPlus, UsersRound, X } from "lucide-react";
 import PropTypes from "prop-types";
 import AvatarInitials from "./AvatarInitials";
 import { formatMessageTime } from "../lib/utils";
@@ -18,16 +18,20 @@ GroupAvatar.propTypes = {
   name: PropTypes.string.isRequired,
 };
 
-const Sidebar = () => {
+const Sidebar = ({ filterMode, setFilterMode }) => {
   const {
     acceptFriendRequest,
     createGroup,
+    discoverHasMore,
+    discoverUsers,
     friendRequests,
+    getDiscoverUsers,
     getFriendRequests,
     getGroups,
     getUsers,
     groups,
     isUsersLoading,
+    isDiscoverLoading,
     pinnedUserIds,
     rejectFriendRequest,
     searchUsers,
@@ -42,7 +46,6 @@ const Sidebar = () => {
   } = useChatStore();
 
   const { onlineUsers } = useAuthStore();
-  const [filterMode, setFilterMode] = useState("all");
   const [showGroupComposer, setShowGroupComposer] = useState(false);
   const [groupName, setGroupName] = useState("");
   const [groupMemberIds, setGroupMemberIds] = useState([]);
@@ -72,12 +75,18 @@ const Sidebar = () => {
     return () => clearTimeout(timer);
   }, [getUsers, searchUsers, userSearchText]);
 
+  useEffect(() => {
+    if (filterMode === "discover" && !isSearching) {
+      getDiscoverUsers({ reset: true });
+    }
+  }, [filterMode, getDiscoverUsers, isSearching]);
+
   const filteredUsers = users
     .filter((user) => {
       if (isSearching) return true;
       if (filterMode === "online") return onlineUsers.includes(user._id);
       if (filterMode === "pinned") return pinnedUserIds.includes(user._id);
-      if (filterMode === "groups") return false;
+      if (filterMode === "groups" || filterMode === "discover") return false;
       return true;
     })
     .sort((a, b) => {
@@ -97,7 +106,7 @@ const Sidebar = () => {
       return a.firstname.localeCompare(b.firstname);
     });
 
-  const filteredGroups = isSearching || filterMode === "online" || filterMode === "pinned"
+  const filteredGroups = isSearching || filterMode === "online" || filterMode === "pinned" || filterMode === "discover"
     ? []
     : groups.sort((a, b) => {
       if ((a.unreadCount || 0) !== (b.unreadCount || 0)) return (b.unreadCount || 0) - (a.unreadCount || 0);
@@ -121,8 +130,8 @@ const Sidebar = () => {
     return `@${conversation.username || "not-set"}`;
   };
 
-  const renderUserAction = (user) => {
-    if (!isSearching || user.friendshipStatus === "friends") return null;
+  const renderUserAction = (user, showAction = isSearching) => {
+    if (!showAction || user.friendshipStatus === "friends") return null;
     if (user.friendshipStatus === "sent") return <span className="text-xs text-base-content/50">Sent</span>;
 
     if (user.friendshipStatus === "received") {
@@ -190,7 +199,7 @@ const Sidebar = () => {
   };
 
   return (
-    <aside className="flex h-full min-h-0 w-full flex-col bg-base-100 lg:w-80 lg:border-r lg:border-base-300/70">
+    <aside className="flex h-full min-h-0 w-full flex-col bg-base-100 lg:w-[22rem] lg:border-r lg:border-base-300/70">
       <div className="w-full flex-shrink-0 border-b border-base-300/70 bg-base-100/95 p-3 shadow-sm lg:shadow-none">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
@@ -232,15 +241,14 @@ const Sidebar = () => {
             </button>
           </div>
         ) : (
-          <div className="mt-3 grid grid-cols-2 gap-1.5 text-xs min-[380px]:grid-cols-4">
-            {["all", "groups", "pinned", "online"].map((mode) => (
+          <div className="mt-3 grid min-w-0 grid-cols-5 gap-1 text-[11px]">
+            {["all", "groups", "pinned", "online", "discover"].map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setFilterMode(mode)}
-                className={`btn btn-xs h-7 min-h-7 w-full rounded-full px-1.5 capitalize ${filterMode === mode ? "btn-primary" : "btn-ghost text-base-content/70"}`}
+                className={`btn btn-xs h-7 min-h-7 min-w-0 w-full rounded-full px-1 text-[11px] sm:text-xs capitalize ${filterMode === mode ? "btn-primary" : "btn-ghost text-base-content/70"}`}
               >
-                
                 <span className="truncate">{mode}</span>
               </button>
             ))}
@@ -315,7 +323,51 @@ const Sidebar = () => {
       )}
 
       <div className="min-h-0 w-full flex-1 overflow-y-auto pb-[max(0.25rem,env(safe-area-inset-bottom))] pt-1">
-        {isUsersLoading && skeletonRows.map((_, index) => (
+        {filterMode === "discover" && !isSearching && (
+          <div className="space-y-1 p-2">
+            {isDiscoverLoading && discoverUsers.length === 0 && skeletonRows.map((_, index) => (
+              <div key={index} className="flex items-center gap-3 p-2">
+                <div className="skeleton size-10 flex-shrink-0 rounded-full" />
+                <div className="min-w-0 flex-1">
+                  <div className="skeleton mb-2 h-4 w-28" />
+                  <div className="skeleton h-3 w-16" />
+                </div>
+              </div>
+            ))}
+
+            {discoverUsers.map((user) => (
+              <div key={user._id} className="flex items-center gap-2 rounded-xl px-2 py-2 hover:bg-base-200/70">
+                <AvatarInitials user={user} alt={user.firstname} className="size-10 flex-shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <div className="break-words text-sm font-medium leading-tight text-base-content">{user.firstname}</div>
+                  <div className="truncate text-xs text-base-content/50">@{user.username}</div>
+                </div>
+                {renderUserAction(user, true)}
+              </div>
+            ))}
+
+            {!isDiscoverLoading && discoverUsers.length === 0 && (
+              <div className="p-6 text-center text-sm text-base-content/60">
+                <Compass className="mx-auto mb-3 size-8 text-base-content/30" />
+                <div className="font-medium text-base-content">No people to discover yet</div>
+                <p className="mt-1">Check back later to find more people on Yaroo.</p>
+              </div>
+            )}
+
+            {discoverHasMore && discoverUsers.length > 0 && (
+              <button
+                type="button"
+                onClick={() => getDiscoverUsers()}
+                className="btn btn-ghost btn-sm w-full rounded-lg"
+                disabled={isDiscoverLoading}
+              >
+                {isDiscoverLoading ? <span className="loading loading-spinner loading-xs" /> : "Load more"}
+              </button>
+            )}
+          </div>
+        )}
+
+        {isUsersLoading && filterMode !== "discover" && skeletonRows.map((_, index) => (
           <div key={index} className="flex w-full items-center gap-3 p-3">
             <div className="skeleton size-10 flex-shrink-0 rounded-full" />
             <div className="min-w-0 flex-1">
@@ -431,7 +483,7 @@ const Sidebar = () => {
           );
         })}
 
-        {!isUsersLoading && filteredUsers.length === 0 && filteredGroups.length === 0 && (
+        {!isUsersLoading && filterMode !== "discover" && filteredUsers.length === 0 && filteredGroups.length === 0 && (
           <div className="p-6 text-center text-sm text-base-content/60">
             <UserPlus className="mx-auto mb-3 size-8 text-base-content/30" />
             <div className="font-medium text-base-content">
@@ -444,13 +496,24 @@ const Sidebar = () => {
                   ? "Pin your important chats from the list."
                   : filterMode === "groups"
                     ? "Create a group with friends from the plus button."
-                    : "Search a username above and send a friend request."}
+                    : "Discover people and send them a friend request."}
             </p>
+            {!isSearching && filterMode === "all" && (
+              <button type="button" onClick={() => setFilterMode("discover")} className="btn btn-primary btn-sm mt-4 rounded-lg">
+                <Compass className="size-4" />
+                Discover people
+              </button>
+            )}
           </div>
         )}
       </div>
     </aside>
   );
+};
+
+Sidebar.propTypes = {
+  filterMode: PropTypes.string.isRequired,
+  setFilterMode: PropTypes.func.isRequired,
 };
 
 export default Sidebar;

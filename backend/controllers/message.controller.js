@@ -7,6 +7,8 @@ import { ApiError } from '../lib/ApiError.js';
 
 const userFields = "_id firstname username profilePicture";
 const publicUserFields = "_id firstname username profilePicture";
+const DISCOVER_PAGE_SIZE = 20;
+const MAX_DISCOVER_PAGE = 1000;
 const MAX_MESSAGE_LENGTH = 4000;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const imageDataPattern = /^data:image\/(?:jpeg|png|webp|gif);base64,([a-zA-Z0-9+/]+={0,2})$/;
@@ -17,6 +19,18 @@ const toPublicUser = (user) => ({
     username: user.username,
     profilePicture: user.profilePicture
 });
+
+const getFriendshipStatus = (userId, currentUser) => {
+    const id = userId.toString();
+
+    return currentUser.friends.some((friendId) => friendId.toString() === id)
+        ? 'friends'
+        : currentUser.friendRequestsSent.some((friendId) => friendId.toString() === id)
+            ? 'sent'
+            : currentUser.friendRequestsReceived.some((friendId) => friendId.toString() === id)
+                ? 'received'
+                : 'none';
+};
 
 const validateMessagePayload = (text, image) => {
     if (text !== undefined && typeof text !== 'string') {
@@ -200,21 +214,46 @@ export const getSearchUser = async (req, res) => {
 
     const decoratedUsers = users.map((user) => {
         const userObject = user.toObject();
-        const id = user._id.toString();
 
         return {
             ...userObject,
-            friendshipStatus: currentUser.friends.some((friendId) => friendId.toString() === id)
-                ? 'friends'
-                : currentUser.friendRequestsSent.some((friendId) => friendId.toString() === id)
-                    ? 'sent'
-                    : currentUser.friendRequestsReceived.some((friendId) => friendId.toString() === id)
-                        ? 'received'
-                        : 'none'
+            friendshipStatus: getFriendshipStatus(user._id, currentUser)
         };
     });
 
     return res.status(200).json(decoratedUsers);
+};
+
+export const getDiscoverUsers = async (req, res) => {
+    const pageValue = req.query.page === undefined ? '1' : req.query.page;
+    const page = Number(pageValue);
+
+    if (typeof pageValue !== 'string' || !/^[1-9]\d*$/.test(pageValue) || !Number.isSafeInteger(page) || page > MAX_DISCOVER_PAGE) {
+        throw new ApiError(400, 'Page must be a positive integer no greater than 1000', { code: 'VALIDATION_ERROR' });
+    }
+
+    const currentUser = await User.findById(req.user._id)
+        .select('friends friendRequestsSent friendRequestsReceived');
+    const excludedFriendIds = currentUser.friends;
+    const query = {
+        _id: { $ne: req.user._id, $nin: excludedFriendIds }
+    };
+    const users = await User.find(query)
+        .select(userFields)
+        .sort({ firstname: 1, _id: 1 })
+        .skip((page - 1) * DISCOVER_PAGE_SIZE)
+        .limit(DISCOVER_PAGE_SIZE + 1);
+    const hasMore = users.length > DISCOVER_PAGE_SIZE;
+    const decoratedUsers = users.slice(0, DISCOVER_PAGE_SIZE).map((user) => ({
+        ...user.toObject(),
+        friendshipStatus: getFriendshipStatus(user._id, currentUser)
+    }));
+
+    return res.status(200).json({
+        users: decoratedUsers,
+        hasMore,
+        page
+    });
 };
 
 export const getMessage = async (req, res) => {

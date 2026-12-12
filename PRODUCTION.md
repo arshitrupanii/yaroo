@@ -19,7 +19,6 @@ PORT=5000
 MONGO_AUTO_INDEX=false
 MONGO_MAX_POOL_SIZE=20
 FRONTEND_URL=https://your-app-domain.com
-REDIS_URL=redis://default:your_password@your-redis-host:6379
 ```
 
 Set these for image upload support:
@@ -35,9 +34,7 @@ CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 - Keep `JWT_SECRET` private and at least 32 characters in production.
 - Keep `.env` files out of git. Use the hosting provider's environment variable settings.
 - `FRONTEND_URL` must match the live frontend origin so cookies and CORS work correctly.
-- `REDIS_URL` is required for multiple backend instances so realtime events and online presence work across the cluster.
 - Use MongoDB Atlas or another managed MongoDB service with IP/network access configured for the backend host.
-- Use a managed Redis service with TLS/network access configured for the backend host.
 - Configure the load balancer for WebSocket upgrades. If long polling remains enabled, use sticky sessions.
 - Keep `MONGO_AUTO_INDEX=false` in production. Run the index ensure command during deploy or maintenance instead.
 - Never run `npm run seed` against production unless you intentionally want to reset sample data and set `ALLOW_DATABASE_RESET=true`.
@@ -83,4 +80,4 @@ The health response should include `"database":{"status":"connected"}`.
 ## Production Behavior
 
 - Messages are saved in MongoDB first, then delivered over WebSocket with client acknowledgement and reconnect backfill.
-- Realtime message, typing, seen, friend, and notification events target authenticated user rooms. With `REDIS_URL`, Socket.IO fans those events across all backend instances.
+- Realtime message, typing, seen, friend, and notification events target authenticated user rooms in the active backend process.

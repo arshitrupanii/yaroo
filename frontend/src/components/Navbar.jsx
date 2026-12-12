@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/useAuhstore";
 import { useChatStore } from "../store/useChatstore";
-import { Bell, CheckCheck, LogOut, Search, Settings2, Trash2, UserRound, X } from "lucide-react";
+import { Bell, CheckCheck, LogOut, Search, Settings2, Trash2, X } from "lucide-react";
 import AvatarInitials from "./AvatarInitials";
 import BrandLogo from "./BrandLogo";
 
@@ -211,7 +211,6 @@ const Navbar = () => {
           <>
             <Link to="/profile" className="btn btn-ghost btn-sm h-9 min-h-9 w-9 gap-0 rounded-xl px-0 sm:w-auto sm:gap-2 sm:px-2" aria-label="Profile" title="Profile">
               <AvatarInitials user={authUser} alt={authUser.firstname} className="size-6" textClassName="text-[10px]" />
-              <UserRound className="hidden size-4 sm:block" strokeWidth={2.2} />
             </Link>
 
             <button className="btn btn-ghost btn-sm btn-square h-9 min-h-9 w-9 rounded-xl" onClick={handleLogout} aria-label="Logout" title="Logout">

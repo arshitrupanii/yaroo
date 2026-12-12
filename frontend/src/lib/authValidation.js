@@ -28,7 +28,10 @@ export const normalizeEmail = (email) => email.trim().toLowerCase();
 
 export const normalizeUsername = (username) => username.trim().toLowerCase();
 
-export const isValidEmail = (email) => emailPattern.test(normalizeEmail(email));
+export const isValidEmail = (email) => {
+  const normalizedEmail = normalizeEmail(email);
+  return normalizedEmail.length <= 254 && emailPattern.test(normalizedEmail);
+};
 
 export const isValidUsername = (username) => usernamePattern.test(normalizeUsername(username));
 

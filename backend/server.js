@@ -12,7 +12,7 @@ import messageRoutes from './routes/message.routes.js';
 import friendRoutes from './routes/friend.routes.js';
 import groupRoutes from './routes/group.routes.js';
 import { connectDB, disconnectDB, getDbHealth } from './lib/db.js';
-import { app, closeSocketAdapter, configureSocketAdapter, server } from "./lib/socket.js";
+import { app, server } from "./lib/socket.js";
 import { requestIdMiddleware } from './middleware/requestId.middleware.js';
 import { trustedOriginMiddleware } from './middleware/trustedOrigin.middleware.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
@@ -44,7 +44,7 @@ const apiLimiter = rateLimit({
   }
 });
 
-if (process.env.NODE_ENV !== "production") {
+if (process.env.NODE_ENV !== "production" || process.env.FRONTEND_URL?.trim()) {
   app.use(cors(corsOptions));
 }
 
@@ -89,7 +89,6 @@ async function startServer() {
   try {
     validateEnv();
     await connectDB();
-    await configureSocketAdapter();
 
     server.listen(PORT, () => {
       console.log("Server running on port", PORT);
@@ -112,7 +111,6 @@ const shutdown = async (signal) => {
 
   server.close(async () => {
     try {
-      await closeSocketAdapter();
       await disconnectDB();
       console.log("Server closed");
       process.exit(0);
