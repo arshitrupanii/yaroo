@@ -199,7 +199,7 @@ const Sidebar = ({ filterMode, setFilterMode }) => {
   };
 
   return (
-    <aside className="flex h-full min-h-0 w-full flex-col bg-base-100 lg:w-[22rem] lg:border-r lg:border-base-300/70">
+    <aside className="flex h-full min-h-0 w-full flex-col bg-base-100 lg:w-[22rem] xl:w-[24rem] lg:border-r lg:border-base-300/70">
       <div className="w-full flex-shrink-0 border-b border-base-300/70 bg-base-100/95 p-3 shadow-sm lg:shadow-none">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
@@ -241,13 +241,13 @@ const Sidebar = ({ filterMode, setFilterMode }) => {
             </button>
           </div>
         ) : (
-          <div className="mt-3 grid min-w-0 grid-cols-5 gap-1 text-[11px]">
+          <div className="mt-3 grid min-w-0 grid-cols-5 gap-1">
             {["all", "groups", "pinned", "online", "discover"].map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setFilterMode(mode)}
-                className={`btn btn-xs h-7 min-h-7 min-w-0 w-full rounded-full px-1 text-[11px] sm:text-xs capitalize ${filterMode === mode ? "btn-primary" : "btn-ghost text-base-content/70"}`}
+                className={`btn btn-xs h-7 min-h-7 min-w-0 w-full rounded-full px-0.5 text-[10px] min-[380px]:text-[11px] sm:px-1 sm:text-xs capitalize ${filterMode === mode ? "btn-primary" : "btn-ghost text-base-content/70"}`}
               >
                 <span className="truncate">{mode}</span>
               </button>
@@ -423,7 +423,7 @@ const Sidebar = ({ filterMode, setFilterMode }) => {
           return (
             <div
               key={user._id}
-              className={`group mx-2 flex w-[calc(100%-1rem)] items-center gap-2 rounded-xl transition-all duration-150 active:scale-[0.99] ${
+              className={`group relative mx-2 flex w-[calc(100%-1rem)] items-center gap-2 rounded-xl transition-all duration-150 active:scale-[0.99] ${
                 selectedUser?.type !== "group" && selectedUser?._id === user._id
                   ? "bg-primary/15 text-primary shadow-sm"
                   : "hover:bg-base-200/70"
@@ -460,7 +460,7 @@ const Sidebar = ({ filterMode, setFilterMode }) => {
 
               {showUnreadBadge && (
                 <span
-                  className="badge badge-primary badge-sm mr-1 min-w-5 rounded-full px-1.5 text-[11px]"
+                  className="badge badge-primary badge-sm mr-3 min-w-5 flex-shrink-0 rounded-full px-1.5 text-[11px]"
                   aria-label={`${unreadCount} unread messages`}
                   title={`${unreadCount} unread messages`}
                 >
@@ -472,13 +472,15 @@ const Sidebar = ({ filterMode, setFilterMode }) => {
                 <button
                   type="button"
                   onClick={() => togglePinnedUser(user._id)}
-                  className={`btn btn-ghost btn-xs btn-square mr-2 rounded-lg ${isPinned ? "text-primary" : "text-base-content/35 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"}`}
+                  className={`btn btn-ghost btn-xs btn-square pointer-events-none absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-lg bg-base-200/95 opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-150 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 ${isPinned ? "text-primary" : "text-base-content/60"}`}
                   aria-label={isPinned ? `Unpin ${user.firstname}` : `Pin ${user.firstname}`}
                   title={isPinned ? "Unpin chat" : "Pin chat"}
                 >
                   {isPinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
                 </button>
-              ) : renderUserAction(user)}
+              ) : (
+                <div className="mr-2 flex-shrink-0">{renderUserAction(user)}</div>
+              )}
             </div>
           );
         })}

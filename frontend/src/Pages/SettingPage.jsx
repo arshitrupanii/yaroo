@@ -30,7 +30,7 @@ const SettingsPage = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8">
+          <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8">
             {THEMES.map((t) => (
               <button
                 key={t}
@@ -60,7 +60,7 @@ const SettingsPage = () => {
           <div>
             <h3 className="mb-3 text-lg font-semibold">Preview</h3>
             <div className="overflow-hidden rounded-md border border-base-300 bg-base-100">
-              <div className="bg-base-100 p-4">
+              <div className="bg-base-100 p-2.5 sm:p-4">
                 <div className="mx-auto max-w-lg overflow-hidden bg-base-100">
                   <div className="border-b border-base-300 bg-base-100 px-4 py-3">
                     <div className="flex items-center gap-3">

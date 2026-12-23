@@ -180,8 +180,8 @@ const ChatContainer = () => {
           const senderName = getSenderName(message);
 
           return (
-          <div key={message._id} className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
-            <div className={`group flex max-w-[92%] flex-col sm:max-w-[66%] lg:max-w-[56%] ${isMine ? "items-end" : "items-start"}`}>
+          <div key={message._id} className={`flex ${isMine ? "justify-end pl-9 sm:pl-10" : "justify-start"}`}>
+            <div className={`group flex max-w-[92%] flex-col sm:max-w-[72%] lg:max-w-[58%] ${isMine ? "items-end" : "items-start"}`}>
 
               <div className="relative">
                 {isMine && editingMessageId !== message._id && (

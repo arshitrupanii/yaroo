@@ -80,7 +80,7 @@ const Navbar = () => {
 
   return (
     <header className={`${location.pathname === "/" && selectedUser ? "hidden lg:block" : "block"} sticky top-0 z-40 flex-shrink-0 border-b border-base-300/60 bg-base-100/85 px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] shadow-sm backdrop-blur-xl supports-[backdrop-filter]:bg-base-100/70 sm:px-4`}>
-      <div className="grid h-12 min-h-12 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-1.5 sm:gap-3">
+      <div className="grid h-12 min-h-12 grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-1 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:gap-3">
       <div className="flex min-w-0 justify-start">
         <Link
           to="/"
@@ -134,7 +134,7 @@ const Navbar = () => {
             <button
               type="button"
               tabIndex={0}
-              className="btn btn-ghost btn-sm btn-square h-9 min-h-9 w-9 rounded-xl"
+              className="btn btn-ghost btn-sm btn-square h-8 min-h-8 w-8 rounded-xl sm:h-9 sm:min-h-9 sm:w-9"
               onClick={markNotificationsRead}
               aria-label="Notifications"
               title="Notifications"
@@ -203,17 +203,17 @@ const Navbar = () => {
           </div>
         )}
 
-        <Link to="/setting" className="btn btn-ghost btn-sm btn-square h-9 min-h-9 w-9 rounded-xl" aria-label="Settings" title="Settings">
+        <Link to="/setting" className="btn btn-ghost btn-sm btn-square h-8 min-h-8 w-8 rounded-xl sm:h-9 sm:min-h-9 sm:w-9" aria-label="Settings" title="Settings">
           <Settings2 className="size-4" strokeWidth={2.2} />
         </Link>
 
         {authUser && (
           <>
-            <Link to="/profile" className="btn btn-ghost btn-sm h-9 min-h-9 w-9 gap-0 rounded-xl px-0 sm:w-auto sm:gap-2 sm:px-2" aria-label="Profile" title="Profile">
+            <Link to="/profile" className="btn btn-ghost btn-sm h-8 min-h-8 w-8 gap-0 rounded-xl px-0 sm:h-9 sm:min-h-9 sm:w-auto sm:gap-2 sm:px-2" aria-label="Profile" title="Profile">
               <AvatarInitials user={authUser} alt={authUser.firstname} className="size-6" textClassName="text-[10px]" />
             </Link>
 
-            <button className="btn btn-ghost btn-sm btn-square h-9 min-h-9 w-9 rounded-xl" onClick={handleLogout} aria-label="Logout" title="Logout">
+            <button className="btn btn-ghost btn-sm btn-square h-8 min-h-8 w-8 rounded-xl sm:h-9 sm:min-h-9 sm:w-9" onClick={handleLogout} aria-label="Logout" title="Logout">
               <LogOut className="size-4" strokeWidth={2.2} />
             </button>
           </>

@@ -3,8 +3,8 @@ import PropTypes from "prop-types";
 
 const NoChatSelected = ({ onDiscover }) => {
   return (
-    <div className="flex w-full flex-1 flex-col items-center justify-center bg-base-100 p-8">
-      <div className="max-w-sm space-y-5 text-center">
+    <div className="flex w-full flex-1 flex-col items-center justify-center bg-base-100 p-4 sm:p-8">
+      <div className="w-full max-w-sm space-y-5 text-center">
         <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
           <MessageCircleHeart className="size-6" />
         </div>
@@ -16,7 +16,7 @@ const NoChatSelected = ({ onDiscover }) => {
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 text-xs text-base-content/60">
+        <div className="grid grid-cols-1 gap-2 text-xs text-base-content/60 min-[340px]:grid-cols-3">
           <div className="rounded-xl border border-base-300/70 bg-base-200/40 p-3">
             <Search className="mx-auto mb-2 size-4 text-primary" />
             Search

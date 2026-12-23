@@ -61,8 +61,8 @@ const SignUpPage = () => {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-base-200 px-4 py-4 sm:px-6 sm:py-8">
-      <div className="my-auto mx-auto w-full max-w-lg rounded-2xl border border-base-300/70 bg-base-100 p-6 shadow-sm sm:p-8">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-base-200 px-3 py-3 sm:px-6 sm:py-8">
+      <div className="my-auto mx-auto w-full max-w-lg rounded-2xl border border-base-300/70 bg-base-100 p-4 shadow-sm sm:p-8">
         <div className="w-full space-y-6">
           <div className="text-center">
             <h1 className="text-2xl font-bold">Create account</h1>
