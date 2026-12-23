@@ -447,7 +447,7 @@ const Sidebar = ({ filterMode, setFilterMode }) => {
                     <div className="truncate text-sm font-medium leading-tight text-base-content">{user.firstname}</div>
                     {isPinned && <Pin className="size-3 flex-shrink-0 fill-current text-primary" />}
                     {user.lastMessage?.createdAt && !isTyping && (
-                      <time className="ml-auto flex-shrink-0 text-[10px] text-base-content/35">
+                      <time className={`ml-auto flex-shrink-0 text-[10px] text-base-content/35 ${!isSearching ? "group-hover:hidden group-focus-within:hidden" : ""}`}>
                         {formatMessageTime(user.lastMessage.createdAt)}
                       </time>
                     )}
@@ -472,7 +472,7 @@ const Sidebar = ({ filterMode, setFilterMode }) => {
                 <button
                   type="button"
                   onClick={() => togglePinnedUser(user._id)}
-                  className={`btn btn-ghost btn-xs btn-square pointer-events-none absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-lg bg-base-200/95 opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-150 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 ${isPinned ? "text-primary" : "text-base-content/60"}`}
+                  className={`btn btn-ghost btn-xs btn-square mr-2 hidden flex-shrink-0 rounded-lg group-hover:inline-flex group-focus-within:inline-flex ${isPinned ? "text-primary" : "text-base-content/60"}`}
                   aria-label={isPinned ? `Unpin ${user.firstname}` : `Pin ${user.firstname}`}
                   title={isPinned ? "Unpin chat" : "Pin chat"}
                 >
