@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-const DEFAULT_THEME = "dark";
+const DEFAULT_THEME = "halloween";
 const LEGACY_DEFAULT_THEME = "retro";
 
 const getInitialTheme = () => {
