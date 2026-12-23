@@ -34,7 +34,17 @@ const io = new Server(server, {
 });
 
 const userSocketMap = {};
+const typingAuthorizationCache = new Map();
 const TYPING_AUTH_TTL_MS = 60 * 1000;
+
+export function invalidateTypingAuth(userA, userB) {
+  const idA = userA?.toString();
+  const idB = userB?.toString();
+  if (idA && idB) {
+    typingAuthorizationCache.get(idA)?.delete(idB);
+    typingAuthorizationCache.get(idB)?.delete(idA);
+  }
+}
 
 const userRoom = (userId) => `user:${userId}`;
 
@@ -105,8 +115,7 @@ io.on("connection", async (socket) => {
     console.log("A user connected", socket.id);
   }
 
-  const userId = socket.userId;
-  const typingAuthorizationCache = new Map();
+  const userId = socket.userId?.toString();
   if (userId) {
     if (!userSocketMap[userId]) userSocketMap[userId] = new Set();
     userSocketMap[userId].add(socket.id);
@@ -118,13 +127,17 @@ io.on("connection", async (socket) => {
   const canSendTypingEvent = async (receiverId) => {
     if (typeof receiverId !== "string" || !mongoose.Types.ObjectId.isValid(receiverId) || receiverId === userId) return false;
 
-    const cachedUntil = typingAuthorizationCache.get(receiverId);
+    const userCache = typingAuthorizationCache.get(userId);
+    const cachedUntil = userCache?.get(receiverId);
     if (cachedUntil && cachedUntil > Date.now()) return true;
 
     const areFriends = await User.exists({ _id: userId, friends: receiverId });
     if (!areFriends) return false;
 
-    typingAuthorizationCache.set(receiverId, Date.now() + TYPING_AUTH_TTL_MS);
+    if (!typingAuthorizationCache.has(userId)) {
+      typingAuthorizationCache.set(userId, new Map());
+    }
+    typingAuthorizationCache.get(userId).set(receiverId, Date.now() + TYPING_AUTH_TTL_MS);
     return true;
   };
 

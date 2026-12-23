@@ -24,16 +24,18 @@ export const isAllowedRequestOrigin = (origin, host, protocol = 'http') => {
   return origin === requestOrigin || getAllowedOrigins().includes(origin);
 };
 
-export const corsOptions = {
-  origin(origin, callback) {
-    const allowedOrigins = getAllowedOrigins();
+export const corsOptions = (req, callback) => {
+  const origin = req.header('Origin');
+  const forwardedProto = req.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const protocol = forwardedProto || req.protocol;
 
-    if (!origin || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
+  if (isAllowedRequestOrigin(origin, req.get('host'), protocol)) {
+    return callback(null, {
+      origin: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+      credentials: true
+    });
+  }
 
-    return callback(new Error(`CORS blocked origin: ${origin}`));
-  },
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-  credentials: true
+  return callback(new Error(`CORS blocked origin: ${origin}`));
 };

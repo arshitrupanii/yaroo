@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import User from '../model/user.model.js';
 import { ApiError } from '../lib/ApiError.js';
-import { emitToUser } from '../lib/socket.js';
+import { emitToUser, invalidateTypingAuth } from '../lib/socket.js';
 
 const publicFields = '_id firstname username profilePicture';
 
@@ -173,6 +173,7 @@ export const removeFriend = async (req, res) => {
     friend.friends.pull(currentUser._id);
 
     await Promise.all([currentUser.save(), friend.save()]);
+    invalidateTypingAuth(currentUser._id, friend._id);
 
     emitFriendUpdate(friend._id, { type: 'friend_removed', from: toPublicUser(currentUser) });
     emitFriendUpdate(currentUser._id, { type: 'friends_changed', silent: true });

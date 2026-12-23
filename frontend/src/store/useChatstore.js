@@ -21,6 +21,8 @@ const savePinnedUserIds = (pinnedUserIds) => {
 
 let usersAbortController = null;
 let usersRequestId = 0;
+let messagesAbortController = null;
+let messagesRequestId = 0;
 let discoverRequestId = 0;
 let messageSocketHandlers = null;
 
@@ -306,20 +308,30 @@ export const useChatStore = create((set, get) => ({
   getMessages: async (conversationId) => {
     const { selectedUser } = get();
     const isGroup = selectedUser?.type === "group";
+    messagesAbortController?.abort();
+    messagesAbortController = new AbortController();
+    const requestId = ++messagesRequestId;
+
     set({ isMessagesLoading: true });
 
     try {
-      const res = await Axiosinstance.get(isGroup ? `/groups/${conversationId}/messages` : `/messages/${conversationId}`);
+      const res = await Axiosinstance.get(
+        isGroup ? `/groups/${conversationId}/messages` : `/messages/${conversationId}`,
+        { signal: messagesAbortController.signal }
+      );
+      if (requestId !== messagesRequestId) return;
+
       set({
         messages: normalizeMessages(res.data),
         users: isGroup ? get().users : updateUserUnreadCount(get().users, conversationId, () => 0),
         groups: isGroup ? updateGroupUnreadCount(get().groups, conversationId, () => 0) : get().groups,
       });
     } catch (error) {
+      if (isRequestCanceled(error)) return;
       logStoreError("error in get message : ", error);
       toast.error(formatApiError(error, "Could not load messages"));
     } finally {
-      set({ isMessagesLoading: false });
+      if (requestId === messagesRequestId) set({ isMessagesLoading: false });
     }
   },
 
@@ -415,11 +427,23 @@ export const useChatStore = create((set, get) => ({
 
     const handleNewMessage = (newMessage, ack) => {
       const { selectedUser } = get();
-      const isMessageSentFromSelectedUser = newMessage.senderId === selectedUser?._id;
+      const authUserId = useAuthStore.getState().authUser?._id;
+      const senderId = getMessageSenderId(newMessage);
+      const isFromSelf = senderId === authUserId;
+      const peerId = isFromSelf ? newMessage.receiverId : senderId;
+      const isSelectedDirectChat = selectedUser?.type !== "group" && selectedUser?._id === peerId;
 
       if (typeof ack === "function") ack({ received: true, messageId: newMessage._id });
 
-      if (!isMessageSentFromSelectedUser) {
+      if (isFromSelf) {
+        set({
+          messages: isSelectedDirectChat ? upsertMessage(get().messages, newMessage) : get().messages,
+          users: updateUserLastMessage(get().users, peerId, newMessage),
+        });
+        return;
+      }
+
+      if (!isSelectedDirectChat) {
         const sender = newMessage.sender || get().users.find((user) => user._id === newMessage.senderId);
         const notification = {
           id: `message-${newMessage._id}`,
@@ -555,10 +579,24 @@ export const useChatStore = create((set, get) => ({
 
       set({
         messages: get().messages.map((message) => (
-          message.senderId === authUserId && message.receiverId === by
+          getMessageSenderId(message) === authUserId && message.receiverId === by
             ? { ...message, status: "seen" }
             : message
         ))
+      });
+    };
+
+    const handleGroupMessagesSeen = ({ groupId, by }) => {
+      const { selectedUser } = get();
+      if (selectedUser?.type !== "group" || selectedUser._id !== groupId) return;
+
+      set({
+        messages: get().messages.map((message) => {
+          if (message.groupId !== groupId) return message;
+          const readBy = Array.isArray(message.readBy) ? message.readBy : [];
+          if (readBy.some((id) => (typeof id === "object" ? id._id : id) === by)) return message;
+          return { ...message, readBy: [...readBy, by] };
+        }),
       });
     };
 
@@ -615,6 +653,7 @@ export const useChatStore = create((set, get) => ({
       handleMessageUpdated,
       handleMessageDeleted,
       handleMessagesSeen,
+      handleGroupMessagesSeen,
       handleTyping,
       handleStopTyping,
       handleFriendUpdate,
@@ -627,6 +666,7 @@ export const useChatStore = create((set, get) => ({
     socket.on("messageUpdated", handleMessageUpdated);
     socket.on("messageDeleted", handleMessageDeleted);
     socket.on("messagesSeen", handleMessagesSeen);
+    socket.on("groupMessagesSeen", handleGroupMessagesSeen);
     socket.on("typing", handleTyping);
     socket.on("stopTyping", handleStopTyping);
     socket.on("friendUpdate", handleFriendUpdate);
@@ -643,6 +683,7 @@ export const useChatStore = create((set, get) => ({
     handlers.socket.off("messageUpdated", handlers.handleMessageUpdated);
     handlers.socket.off("messageDeleted", handlers.handleMessageDeleted);
     handlers.socket.off("messagesSeen", handlers.handleMessagesSeen);
+    handlers.socket.off("groupMessagesSeen", handlers.handleGroupMessagesSeen);
     handlers.socket.off("typing", handlers.handleTyping);
     handlers.socket.off("stopTyping", handlers.handleStopTyping);
     handlers.socket.off("friendUpdate", handlers.handleFriendUpdate);

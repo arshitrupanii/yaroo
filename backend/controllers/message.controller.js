@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import User from '../model/user.model.js';
 import Message from '../model/message.model.js';
 import Group from '../model/group.model.js';
@@ -67,6 +68,10 @@ const validateMessagePayload = (text, image) => {
 };
 
 const assertFriends = async (userId, otherUserId) => {
+    if (!mongoose.Types.ObjectId.isValid(otherUserId)) {
+        throw new ApiError(400, 'Invalid user id', { code: 'INVALID_ID' });
+    }
+
     const user = await User.findById(userId).select('friends');
     if (!user?.friends.some((id) => id.toString() === otherUserId.toString())) {
         throw new ApiError(403, 'You can only message friends', { code: 'NOT_FRIENDS' });
@@ -184,6 +189,7 @@ export const getUserFromSidebar = async (req, res) => {
 
     const friendsWithUnreadCounts = friends.map((friend) => ({
         ...friend.toObject(),
+        friendshipStatus: 'friends',
         unreadCount: unreadCountByUserId.get(friend._id.toString()) || 0,
         lastMessage: lastMessageByUserId.get(friend._id.toString()) || null
     }));
@@ -396,10 +402,11 @@ export const editMessage = async (req, res) => {
     await message.save();
 
     if (message.groupId) {
+        await message.populate("senderId", publicUserFields);
         const group = await Group.findById(message.groupId).select("members");
         if (group) emitToUsers(group.members, "messageUpdated", message);
     } else {
-        emitToUser(message.receiverId, "messageUpdated", message);
+        emitToUsers([message.senderId, message.receiverId], "messageUpdated", message);
     }
 
     return res.status(200).json(message);
@@ -411,6 +418,7 @@ export const deleteMessage = async (req, res) => {
 
     const message = await Message.findOne({
         _id: id,
+        deletedAt: { $exists: false },
         $or: [{ senderId: userId }, { receiverId: userId }, { groupId: { $exists: true } }]
     });
 
@@ -418,18 +426,26 @@ export const deleteMessage = async (req, res) => {
         throw new ApiError(404, 'Message not found', { code: 'MESSAGE_NOT_FOUND' });
     }
 
+    let group = null;
     if (message.groupId) {
-        const group = await Group.findById(message.groupId).select("members");
+        group = await Group.findById(message.groupId).select("members");
         if (!group?.members.some((memberId) => memberId.toString() === userId.toString())) {
             throw new ApiError(403, 'You are not in this group', { code: 'GROUP_FORBIDDEN' });
         }
     }
 
-    if (message.senderId.toString() === userId.toString()) {
+    const isSender = message.senderId.toString() === userId.toString();
+    if (isSender) {
         message.deletedAt = new Date();
         message.text = '';
         message.image = '';
+    } else {
+        message.deletedFor.addToSet(userId);
+    }
 
+    await message.save();
+
+    if (isSender) {
         const payload = {
             _id: message._id,
             senderId: message.senderId,
@@ -439,16 +455,11 @@ export const deleteMessage = async (req, res) => {
         };
 
         if (message.groupId) {
-            const group = await Group.findById(message.groupId).select("members");
             if (group) emitToUsers(group.members, "messageDeleted", payload);
         } else {
-            emitToUser(message.receiverId, "messageDeleted", payload);
+            emitToUsers([message.senderId, message.receiverId], "messageDeleted", payload);
         }
-    } else {
-        message.deletedFor.addToSet(userId);
     }
-
-    await message.save();
 
     return res.status(200).json({ message: 'Message deleted', messageId: id });
 };

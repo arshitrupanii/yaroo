@@ -108,7 +108,7 @@ const Sidebar = ({ filterMode, setFilterMode }) => {
 
   const filteredGroups = isSearching || filterMode === "online" || filterMode === "pinned" || filterMode === "discover"
     ? []
-    : groups.sort((a, b) => {
+    : [...groups].sort((a, b) => {
       if ((a.unreadCount || 0) !== (b.unreadCount || 0)) return (b.unreadCount || 0) - (a.unreadCount || 0);
       const aTime = new Date(a.lastMessage?.createdAt || a.updatedAt || 0).getTime();
       const bTime = new Date(b.lastMessage?.createdAt || b.updatedAt || 0).getTime();
@@ -468,7 +468,7 @@ const Sidebar = ({ filterMode, setFilterMode }) => {
                 </span>
               )}
 
-              {user.friendshipStatus === "friends" && !isSearching ? (
+              {!isSearching ? (
                 <button
                   type="button"
                   onClick={() => togglePinnedUser(user._id)}
@@ -487,7 +487,15 @@ const Sidebar = ({ filterMode, setFilterMode }) => {
           <div className="p-6 text-center text-sm text-base-content/60">
             <UserPlus className="mx-auto mb-3 size-8 text-base-content/30" />
             <div className="font-medium text-base-content">
-              {isSearching ? "No users found" : filterMode === "pinned" ? "No pinned chats" : filterMode === "groups" ? "No groups yet" : "No friends yet"}
+              {isSearching
+                ? "No users found"
+                : filterMode === "pinned"
+                  ? "No pinned chats"
+                  : filterMode === "groups"
+                    ? "No groups yet"
+                    : filterMode === "online"
+                      ? "No friends online"
+                      : "No friends yet"}
             </div>
             <p className="mt-1">
               {isSearching
@@ -496,7 +504,9 @@ const Sidebar = ({ filterMode, setFilterMode }) => {
                   ? "Pin your important chats from the list."
                   : filterMode === "groups"
                     ? "Create a group with friends from the plus button."
-                    : "Discover people and send them a friend request."}
+                    : filterMode === "online"
+                      ? "None of your friends are online right now."
+                      : "Discover people and send them a friend request."}
             </p>
             {!isSearching && filterMode === "all" && (
               <button type="button" onClick={() => setFilterMode("discover")} className="btn btn-primary btn-sm mt-4 rounded-lg">

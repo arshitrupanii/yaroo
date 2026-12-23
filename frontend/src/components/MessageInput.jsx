@@ -14,7 +14,14 @@ const MessageInput = forwardRef((_, forwardedInputRef) => {
   const fallbackInputRef = useRef(null);
   const textInputRef = forwardedInputRef || fallbackInputRef;
   const typingTimerRef = useRef(null);
-  const { emitStopTyping, emitTyping, sendMessage } = useChatStore();
+  const { emitStopTyping, emitTyping, selectedUser, sendMessage } = useChatStore();
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(typingTimerRef.current);
+      typingTimerRef.current = null;
+    };
+  }, [selectedUser?._id]);
 
   useEffect(() => {
     const input = textInputRef.current;
@@ -135,8 +142,8 @@ const MessageInput = forwardRef((_, forwardedInputRef) => {
 
           <textarea
             ref={textInputRef}
-            type="text"
-            className="input input-bordered min-h-10 w-full rounded-xl text-sm sm:min-h-11"
+            rows={1}
+            className="textarea textarea-bordered min-h-10 w-full resize-none rounded-xl text-sm leading-snug sm:min-h-11"
             placeholder="Type a message..."
             aria-label="Message"
             autoComplete="off"

@@ -101,7 +101,7 @@ export const getGroupMessages = async (req, res) => {
   if (!group) throw new ApiError(404, "Group not found", { code: "GROUP_NOT_FOUND" });
   assertGroupMember(group, userId);
 
-  await Message.updateMany(
+  const seenUpdate = await Message.updateMany(
     {
       groupId: group._id,
       senderId: { $ne: userId },
@@ -111,6 +111,10 @@ export const getGroupMessages = async (req, res) => {
     },
     { $addToSet: { readBy: userId }, readAt: new Date() }
   );
+
+  if (seenUpdate.modifiedCount > 0) {
+    emitToUsers(group.members, "groupMessagesSeen", { groupId: group._id, by: userId });
+  }
 
   const messages = await Message.find({
     groupId: group._id,
@@ -141,6 +145,10 @@ export const markGroupMessagesSeen = async (req, res) => {
     },
     { $addToSet: { readBy: userId }, readAt: new Date() }
   );
+
+  if (seenUpdate.modifiedCount > 0) {
+    emitToUsers(group.members, "groupMessagesSeen", { groupId: group._id, by: userId });
+  }
 
   return res.status(200).json({ updatedCount: seenUpdate.modifiedCount });
 };
