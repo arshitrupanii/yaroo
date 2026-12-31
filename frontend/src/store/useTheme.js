@@ -1,12 +1,11 @@
 import { create } from 'zustand'
 
 const DEFAULT_THEME = "halloween";
-const LEGACY_DEFAULT_THEME = "retro";
 
 const getInitialTheme = () => {
     const storedTheme = localStorage.getItem("chat-theme");
 
-    if (!storedTheme || storedTheme === LEGACY_DEFAULT_THEME) {
+    if (!storedTheme) {
         localStorage.setItem("chat-theme", DEFAULT_THEME);
         return DEFAULT_THEME;
     }

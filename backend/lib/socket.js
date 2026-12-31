@@ -20,10 +20,6 @@ const io = new Server(server, {
     credentials: true
   },
   maxHttpBufferSize: 1e6,
-  connectionStateRecovery: {
-    maxDisconnectionDuration: 2 * 60 * 1000,
-    skipMiddlewares: false
-  },
   pingInterval: 25000,
   pingTimeout: 20000,
   allowRequest: (req, callback) => {
@@ -34,17 +30,6 @@ const io = new Server(server, {
 });
 
 const userSocketMap = {};
-const typingAuthorizationCache = new Map();
-const TYPING_AUTH_TTL_MS = 60 * 1000;
-
-export function invalidateTypingAuth(userA, userB) {
-  const idA = userA?.toString();
-  const idB = userB?.toString();
-  if (idA && idB) {
-    typingAuthorizationCache.get(idA)?.delete(idB);
-    typingAuthorizationCache.get(idB)?.delete(idA);
-  }
-}
 
 const userRoom = (userId) => `user:${userId}`;
 
@@ -127,18 +112,8 @@ io.on("connection", async (socket) => {
   const canSendTypingEvent = async (receiverId) => {
     if (typeof receiverId !== "string" || !mongoose.Types.ObjectId.isValid(receiverId) || receiverId === userId) return false;
 
-    const userCache = typingAuthorizationCache.get(userId);
-    const cachedUntil = userCache?.get(receiverId);
-    if (cachedUntil && cachedUntil > Date.now()) return true;
-
     const areFriends = await User.exists({ _id: userId, friends: receiverId });
-    if (!areFriends) return false;
-
-    if (!typingAuthorizationCache.has(userId)) {
-      typingAuthorizationCache.set(userId, new Map());
-    }
-    typingAuthorizationCache.get(userId).set(receiverId, Date.now() + TYPING_AUTH_TTL_MS);
-    return true;
+    return Boolean(areFriends);
   };
 
   socket.on("typing", async ({ receiverId } = {}) => {

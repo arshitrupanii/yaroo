@@ -45,39 +45,6 @@ JWT_SECRET=replace-with-a-random-32-plus-character-secret
 FRONTEND_URL=http://localhost:5173
 ```
 
-Frontend variables for local development:
-
-```env
-VITE_API_URL=http://localhost:5000/api
-VITE_BACKEND_URL=http://localhost:5000
-```
-
-## Production
-
-Read [PRODUCTION.md](./PRODUCTION.md) before deploying.
-
-Production build:
-
-```bash
-npm run build
-```
-
-Production start:
-
-```bash
-npm start
-```
-
-## Useful Scripts
-
-- `npm run dev` - start backend with nodemon
-- `npm start` - start backend with Node
-- `npm run seed` - seed sample data
-- `npm run db:indexes` - sync MongoDB indexes
-- `npm run build` - install frontend dependencies and build frontend
-- `npm run lint --prefix frontend` - lint frontend
-- `npm run build --prefix frontend` - build frontend only
-
 ## Project Structure
 
 ```text

@@ -78,31 +78,7 @@ function App() {
         <Route path="/profile" element={authUser ? <Profile /> : <Navigate to="/login" />} />
         <Route path="/setting" element={<SettingPage />} />
       </Routes>
-      <Toaster
-        position="top-center"
-        toastOptions={{
-          duration: 3000,
-          style: {
-            width: "calc(100vw - 2rem)",
-            maxWidth: "360px",
-            borderRadius: "8px",
-            background: "hsl(var(--b1))",
-            color: "hsl(var(--bc))",
-            border: "1px solid hsl(var(--b3))",
-            boxShadow: "0 10px 30px rgba(0,0,0,0.14)",
-          },
-          error: {
-            style: {
-              border: "1px solid hsl(var(--er) / 0.35)",
-            },
-          },
-          success: {
-            style: {
-              border: "1px solid hsl(var(--su) / 0.35)",
-            },
-          },
-        }}
-      />
+      <Toaster />
     </div>
   )
 }

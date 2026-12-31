@@ -3,7 +3,6 @@ import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
 import path from "path";
 import morgan from "morgan"
 
@@ -11,12 +10,12 @@ import authRoutes from './routes/auth.routes.js';
 import messageRoutes from './routes/message.routes.js';
 import friendRoutes from './routes/friend.routes.js';
 import groupRoutes from './routes/group.routes.js';
+
 import { connectDB, disconnectDB, getDbHealth } from './lib/db.js';
 import { app, server } from "./lib/socket.js";
 import { requestIdMiddleware } from './middleware/requestId.middleware.js';
 import { trustedOriginMiddleware } from './middleware/trustedOrigin.middleware.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
-import { ApiError } from './lib/ApiError.js';
 import { corsOptions } from './lib/cors.js';
 import { printEnvHelp, validateEnv } from './lib/env.js';
 
@@ -34,27 +33,14 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
 }));
 
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 300,
-  standardHeaders: true,
-  legacyHeaders: false,
-  handler: (req, res, next) => {
-    next(new ApiError(429, 'Too many requests. Please try again later', { code: 'RATE_LIMITED' }));
-  }
-});
-
 if (process.env.NODE_ENV !== "production" || process.env.FRONTEND_URL?.trim()) {
   app.use(cors(corsOptions));
 }
 
-
 app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ limit: '10mb', extended: true }));
 app.use(cookieParser());
 
 app.use('/api', trustedOriginMiddleware);
-app.use('/api', apiLimiter);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/messages', messageRoutes);
