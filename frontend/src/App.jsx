@@ -3,6 +3,7 @@ import { Route, Routes,Navigate, useLocation } from 'react-router-dom'
 
 import Navbar from './components/Navbar'
 import Homepage from './Pages/Homepage'
+import LandingPage from './Pages/LandingPage'
 import Profile from './Pages/Profile'
 import LoginPage from './Pages/LoginPage'
 import Signup from './Pages/Signup'
@@ -72,13 +73,24 @@ function App() {
       </div>
       
       <Routes>
-        <Route path="/" element={authUser ? <Homepage /> : <Navigate to="/login" />} />
+        <Route path="/" element={authUser ? <Homepage /> : <LandingPage />} />
         <Route path="/login" element={!authUser ? <LoginPage /> : <Navigate to="/" />} />
         <Route path="/signup" element={!authUser ? <Signup /> : <Navigate to="/" />} />
         <Route path="/profile" element={authUser ? <Profile /> : <Navigate to="/login" />} />
         <Route path="/setting" element={<SettingPage />} />
       </Routes>
-      <Toaster />
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          style: {
+            background: 'hsl(var(--b1))',
+            color: 'hsl(var(--bc))',
+            border: '1px solid hsl(var(--b3))',
+            boxShadow: '0 12px 32px hsl(var(--bc) / 0.18)',
+          },
+        }}
+      />
+
     </div>
   )
 }

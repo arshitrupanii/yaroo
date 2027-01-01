@@ -203,9 +203,20 @@ const Navbar = () => {
           </div>
         )}
 
-        <Link to="/setting" className="btn btn-ghost btn-sm btn-square h-8 min-h-8 w-8 rounded-xl sm:h-9 sm:min-h-9 sm:w-9" aria-label="Settings" title="Settings">
-          <Settings2 className="size-4" strokeWidth={2.2} />
-        </Link>
+        {authUser ? (
+          <Link to="/setting" className="btn btn-ghost btn-sm btn-square h-8 min-h-8 w-8 rounded-xl sm:h-9 sm:min-h-9 sm:w-9" aria-label="Settings" title="Settings">
+            <Settings2 className="size-4" strokeWidth={2.2} />
+          </Link>
+        ) : (
+          <>
+            <Link to="/login" className="btn btn-ghost btn-sm h-8 min-h-8 rounded-xl px-2.5 sm:h-9 sm:min-h-9 sm:px-3">
+              Sign in
+            </Link>
+            <Link to="/signup" className="btn btn-primary btn-sm h-8 min-h-8 rounded-xl px-2.5 sm:h-9 sm:min-h-9 sm:px-3">
+              Join Yaroo
+            </Link>
+          </>
+        )}
 
         {authUser && (
           <>

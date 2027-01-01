@@ -40,8 +40,13 @@
 
   body {
     @apply bg-base-100 text-base-content antialiased;
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
     min-height: 100%;
     overflow-x: hidden;
+  }
+
+  .font-display {
+    font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   }
 
   body.chat-page-open {
@@ -108,5 +113,118 @@
     .app-scrollbar::-webkit-scrollbar {
       display: none;
     }
+  }
+
+  .landing-dot-grid {
+    background-image: radial-gradient(oklch(var(--bc) / 0.16) 1px, transparent 1px);
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 35%, #000 35%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 65% at 50% 35%, #000 35%, transparent 100%);
+  }
+
+  .landing-gradient-text {
+    background-image: linear-gradient(
+      115deg,
+      oklch(var(--p)) 0%,
+      oklch(var(--s)) 45%,
+      oklch(var(--a)) 75%,
+      oklch(var(--p)) 100%
+    );
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: landing-gradient-shift 6s ease-in-out infinite;
+  }
+
+  .landing-shimmer-btn {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .landing-shimmer-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-120%) skewX(-18deg);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      oklch(var(--pc) / 0.3) 50%,
+      transparent 100%
+    );
+    transition: transform 0.7s ease;
+    pointer-events: none;
+  }
+
+  .landing-shimmer-btn:hover::after {
+    transform: translateX(120%) skewX(-18deg);
+  }
+
+  .landing-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: landing-marquee 28s linear infinite;
+  }
+
+  .landing-marquee:hover .landing-marquee-track {
+    animation-play-state: paused;
+  }
+
+  .landing-marquee-mask {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+}
+
+@keyframes landing-gradient-shift {
+  0%,
+  100% {
+    background-position: 0% center;
+  }
+  50% {
+    background-position: 100% center;
+  }
+}
+
+@keyframes landing-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes landing-typing-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.landing-typing-dot {
+  animation: landing-typing-bounce 1.2s ease-in-out infinite;
+}
+
+.landing-typing-dot:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.landing-typing-dot:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-gradient-text,
+  .landing-marquee-track,
+  .landing-typing-dot {
+    animation: none !important;
   }
 }
